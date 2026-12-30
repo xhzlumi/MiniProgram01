@@ -11,7 +11,7 @@ import {
   getSpotsByCity,
 } from '../../utils/regions'
 import { buildSpotCards } from '../../utils/stats'
-import { loadCheckins, loadFavorites } from '../../utils/store'
+import { loadCheckins, loadFavorites, loadLastRegion, saveLastRegion } from '../../utils/store'
 
 /** 省份芯片视图模型（区域页第一步） */
 interface ProvinceVM {
@@ -180,7 +180,8 @@ Page({
   /**
    * 读取入口参数并初始化区域页。
    * 支持 `?cityId=`（首页热门城市直达）与 `?provinceId=`（只选到省份）；
-   * 都没有时默认打开杭州（DEFAULT_CITY_ID；数据缺失时按热门城市自动回退）。
+   * 都没有时优先恢复上次选择的省/市（R13），没有记忆或数据已失效时再默认打开杭州
+   * （DEFAULT_CITY_ID；数据缺失时按热门城市自动回退）。
    */
   onLoad(options: { cityId?: string; provinceId?: string }) {
     const cityId = options && options.cityId ? String(options.cityId) : ''
@@ -192,6 +193,14 @@ Page({
     if (provinceId && getProvinceById(provinceId)) {
       this.openProvince(provinceId)
       return
+    }
+    const last = loadLastRegion()
+    if (last) {
+      const lastCity = getCityById(last.cityId)
+      if (lastCity && lastCity.provinceId === last.provinceId) {
+        this.openCity(lastCity.id, false)
+        return
+      }
     }
     const defaultCity = findDefaultCity()
     if (defaultCity) {
@@ -236,6 +245,8 @@ Page({
     const checkins = loadCheckins()
     const favorites = loadFavorites()
     const citySpots = getSpotsByCity(city.id)
+    // R13：用户每次明确选中/恢复一座城市时记住省/市，供首页“开始漫步”和下次进入区域页使用
+    saveLastRegion({ provinceId: province.id, cityId: city.id })
     this.setData(
       {
         regionGroups: getRegionGroups(),
@@ -382,6 +393,14 @@ Page({
       selector: this.data.isSingleLayer ? '#regionProvinceStep' : '#regionCityStep',
       duration: 260,
     })
+  },
+
+  /** 从当前城市进入地点列表页（带 cityId 参数，列表会显示该城的搜索/筛选） */
+  onViewCityList() {
+    if (!this.data.activeCityId) {
+      return
+    }
+    wx.navigateTo({ url: `/pages/spots/spots?cityId=${this.data.activeCityId}` })
   },
 
   /** 以本地存储为准刷新当前城市的卡片（打卡、收藏状态），不改变已选中的地区 */

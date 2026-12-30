@@ -50,6 +50,20 @@
     </view>
   </view>
 
+  <view class="province-strip">
+    <view class="province-left">
+      <image class="province-icon" src="/assets/icons/location.png" mode="aspectFit" />
+      <view>
+        <view class="province-label">走过省份</view>
+        <view class="province-sub">全国 {{stats.totalProvinceCount}} 个省级行政区</view>
+      </view>
+    </view>
+    <view class="province-value">
+      <text>{{stats.visitedProvinceCount}}</text>
+      <text class="province-total">/ {{stats.totalProvinceCount}}</text>
+    </view>
+  </view>
+
   <view class="total-checkins">
     <view class="total-line"></view>
     <text class="total-text">累计打卡 {{stats.totalCheckinCount}} 次</text>

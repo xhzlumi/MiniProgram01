@@ -117,6 +117,10 @@
     <view class="result-meta">
       <text wx:if="{{citySpotCount}}">共 {{citySpotCount}} 个漫步地点，点一张卡片开始</text>
       <text wx:else>这座城还没有收录漫步地点</text>
+      <view wx:if="{{citySpotCount}}" class="result-all" bindtap="onViewCityList" hover-class="btn-hover">
+        <text>在列表中搜索筛选</text>
+        <text class="result-all-arrow">→</text>
+      </view>
     </view>
 
     <view wx:if="{{citySpots.length}}" class="result-list">

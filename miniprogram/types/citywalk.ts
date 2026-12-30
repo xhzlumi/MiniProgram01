@@ -57,6 +57,14 @@ export interface SpotQuery {
   onlyHot?: boolean
 }
 
+/** 上次选择的省/市（成员 B · R13，仅保存在本机） */
+export interface LastRegion {
+  /** 省级行政区 id，对应 Province.id */
+  provinceId: string
+  /** 城市 id，对应 City.id */
+  cityId: string
+}
+
 /** 地点卡片视图模型（可直接 setData） */
 export interface SpotCardVM {
   id: string
@@ -78,6 +86,10 @@ export interface WalkStats {
   totalSpotCount: number
   visitedCityCount: number
   totalCityCount: number
+  /** 至少打卡过一个地点的省级行政区数（按 Spot.provinceId 去重） */
+  visitedProvinceCount: number
+  /** 统计范围内的省级行政区总数（调用方可传全国 34；未传时按 spots 中出现过的省份去重） */
+  totalProvinceCount: number
   currentStreak: number
   favoriteCount: number
   totalCheckinCount: number

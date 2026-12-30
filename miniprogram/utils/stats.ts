@@ -83,6 +83,7 @@ export function getCurrentStreak(dateSet: Set<string>, todayKey: string): number
  * @param favoriteIds 本地收藏 id 数组（无效 id 会被忽略）
  * @param spots 统计范围内的地点（全国数据时传全部 spots）
  * @param today 计算连续天数用的“今天”，默认当前时间
+ * @param provinceTotal 统计范围内的省级行政区总数（如全国 34）；不传或 <= 0 时按 spots 中出现过的省份去重
  * @returns 可直接 setData 的统计对象；spots 为空时各项为 0
  */
 export function getWalkStats(
@@ -90,15 +91,24 @@ export function getWalkStats(
   favoriteIds: string[],
   spots: Spot[],
   today: Date = new Date(),
+  provinceTotal: number = 0,
 ): WalkStats {
   const validIds = new Set<string>(spots.map(spot => spot.id))
   const visitedIds = getVisitedSpotIds(checkins, spots)
   const visitedCities = new Set<string>()
   const allCities = new Set<string>()
+  const visitedProvinces = new Set<string>()
+  const allProvinces = new Set<string>()
   for (const spot of spots) {
     allCities.add(spot.city)
+    if (spot.provinceId) {
+      allProvinces.add(spot.provinceId)
+    }
     if (visitedIds.has(spot.id)) {
       visitedCities.add(spot.city)
+      if (spot.provinceId) {
+        visitedProvinces.add(spot.provinceId)
+      }
     }
   }
   const favoriteSet = new Set<string>()
@@ -119,6 +129,8 @@ export function getWalkStats(
     totalSpotCount,
     visitedCityCount: visitedCities.size,
     totalCityCount: allCities.size,
+    visitedProvinceCount: visitedProvinces.size,
+    totalProvinceCount: provinceTotal > 0 ? provinceTotal : allProvinces.size,
     currentStreak: getCurrentStreak(dateSet, toDateKey(today)),
     favoriteCount: favoriteSet.size,
     totalCheckinCount,

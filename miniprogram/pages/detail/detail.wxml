@@ -19,6 +19,10 @@
       </view>
     </view>
     <view class="detail-name serif">{{spot.name}}</view>
+    <view class="region-row">
+      <text class="region-label">省 / 市</text>
+      <text class="region-path">{{regionPath}}</text>
+    </view>
     <view class="address-row">
       <image class="address-icon" src="/assets/icons/location.png" mode="aspectFit" />
       <text class="address-text">{{spot.address}}</text>

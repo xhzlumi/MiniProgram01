@@ -1,6 +1,7 @@
 import { spots } from '../../data/spots'
 import { CalendarCell, CheckinItemVM, SpotCardVM, WalkStats } from '../../types/citywalk'
 import { formatDayLabel, toDateKey } from '../../utils/date'
+import { getProvinces } from '../../utils/regions'
 import {
   buildDayRecords,
   buildMonthCalendar,
@@ -18,6 +19,8 @@ const EMPTY_STATS: WalkStats = {
   totalSpotCount: 0,
   visitedCityCount: 0,
   totalCityCount: 0,
+  visitedProvinceCount: 0,
+  totalProvinceCount: 0,
   currentStreak: 0,
   favoriteCount: 0,
   totalCheckinCount: 0,
@@ -43,6 +46,7 @@ Page({
     favoriteCards: [] as SpotCardVM[],
   },
 
+  /** 初始化月历游标到当前年月，并默认选中今天 */
   onLoad() {
     const now = new Date()
     this.cursorYear = now.getFullYear()
@@ -50,17 +54,18 @@ Page({
     this.setData({ selectedDate: toDateKey(now) })
   },
 
+  /** 每次显示“我的足迹”时，以本地存储刷新统计、日历、记录与收藏 */
   onShow() {
     this.refresh()
   },
 
-  /** 以存储为准，重算统计、月历、当日明细、最近打卡与收藏 */
+  /** 以存储为准，重算统计（含全国省份总量）、月历、当日明细、最近打卡与收藏 */
   refresh() {
     const now = new Date()
     const todayKey = toDateKey(now)
     const checkins = loadCheckins()
     const favorites = loadFavorites()
-    const stats = getWalkStats(checkins, favorites, spots, now)
+    const stats = getWalkStats(checkins, favorites, spots, now, getProvinces().length)
     const dateSet = getCheckinDateSet(checkins, spots)
     const selectedDate = this.data.selectedDate
     const calendar = buildMonthCalendar(this.cursorYear, this.cursorMonth, dateSet, todayKey, selectedDate)
@@ -86,6 +91,10 @@ Page({
     })
   },
 
+  /**
+   * 切换月历月份：跨年自动调整；切到当前月时选中今天，否则清空选中日期，随后刷新。
+   * @param delta 月份增量，-1 为上一月、1 为下一月
+   */
   shiftMonth(delta: number) {
     let year = this.cursorYear
     let month = this.cursorMonth + delta
@@ -104,14 +113,17 @@ Page({
     this.refresh()
   },
 
+  /** 点击上月箭头：向前切换一个月 */
   onPrevMonth() {
     this.shiftMonth(-1)
   },
 
+  /** 点击下月箭头：向后切换一个月 */
   onNextMonth() {
     this.shiftMonth(1)
   },
 
+  /** 点击“回到本月”：游标回到当前年月并选中今天后刷新 */
   onBackToThisMonth() {
     const now = new Date()
     this.cursorYear = now.getFullYear()
@@ -120,6 +132,10 @@ Page({
     this.refresh()
   },
 
+  /**
+   * 点击日历中的某一天：更新选中日期并刷新当日打卡明细。
+   * @param e 事件对象；currentTarget.dataset.date 为 YYYY-MM-DD
+   */
   onSelectDay(e: { currentTarget?: { dataset?: { date?: string } } }) {
     const date = e.currentTarget && e.currentTarget.dataset ? String(e.currentTarget.dataset.date || '') : ''
     if (!date) {
@@ -129,6 +145,10 @@ Page({
     this.refresh()
   },
 
+  /**
+   * 点击打卡明细 / 最近打卡记录：进入对应地点详情。
+   * @param e 事件对象；currentTarget.dataset.id 为地点 id
+   */
   onRecordTap(e: { currentTarget?: { dataset?: { id?: string } } }) {
     const id = e.currentTarget && e.currentTarget.dataset ? String(e.currentTarget.dataset.id || '') : ''
     if (id) {
@@ -136,6 +156,10 @@ Page({
     }
   },
 
+  /**
+   * 点击收藏地点：进入对应地点详情。
+   * @param e 事件对象；currentTarget.dataset.id 为地点 id
+   */
   onSelectSpot(e: { currentTarget?: { dataset?: { id?: string } } }) {
     const id = e.currentTarget && e.currentTarget.dataset ? String(e.currentTarget.dataset.id || '') : ''
     if (id) {
@@ -143,10 +167,15 @@ Page({
     }
   },
 
+  /** 点击“去选地点”：进入地点列表页 */
   onGoSpots() {
     wx.navigateTo({ url: '/pages/spots/spots' })
   },
 
+  /**
+   * 点击“清空本机足迹”：二次确认后清除收藏与打卡记录（保留上次地区偏好），
+   * 并把月历、选中日期重置回本月/今天；失败时提示且不改动页面状态。
+   */
   onResetData() {
     wx.showModal({
       title: '清空本机足迹？',

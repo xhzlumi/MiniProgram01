@@ -39,6 +39,8 @@ const EMPTY_STATS: WalkStats = {
   totalSpotCount: 0,
   visitedCityCount: 0,
   totalCityCount: 0,
+  visitedProvinceCount: 0,
+  totalProvinceCount: 0,
   currentStreak: 0,
   favoriteCount: 0,
   totalCheckinCount: 0,
@@ -76,7 +78,7 @@ Page({
   refresh() {
     const checkins = loadCheckins()
     const favorites = loadFavorites()
-    const stats = getWalkStats(checkins, favorites, spots)
+    const stats = getWalkStats(checkins, favorites, spots, new Date(), getProvinces().length)
     const picks = pickRecommended(spots, checkins, 3, { diversifyCity: true })
     const allCards = buildSpotCards(spots, checkins, favorites, 'all')
     const cardById: Record<string, SpotCardVM> = {}

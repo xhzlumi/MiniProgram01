@@ -1,9 +1,11 @@
-import { CheckinRecord, Checkins } from '../types/citywalk'
+import { CheckinRecord, Checkins, LastRegion } from '../types/citywalk'
 import { toDateKey } from './date'
 
 /** 本地存储 key：带版本号，后续数据结构升级时可平滑迁移 */
 export const FAVORITES_KEY = 'citywalk:favorites:v1'
 export const CHECKINS_KEY = 'citywalk:checkins:v1'
+/** 上次选择的省/市（R13，偏好数据，不属于打卡足迹） */
+export const LAST_REGION_KEY = 'citywalk:lastRegion:v1'
 
 const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -69,6 +71,11 @@ export function loadCheckins(): Checkins {
   }
 }
 
+/**
+ * 保存收藏地点 id 列表到本地。
+ * @param ids 收藏地点 id 数组
+ * @returns true 表示写入成功；写入异常时返回 false（调用方据此提示失败）
+ */
 export function saveFavorites(ids: string[]): boolean {
   try {
     wx.setStorageSync(FAVORITES_KEY, ids)
@@ -78,6 +85,11 @@ export function saveFavorites(ids: string[]): boolean {
   }
 }
 
+/**
+ * 保存全部打卡记录到本地。
+ * @param data 地点 id -> 打卡记录数组
+ * @returns true 表示写入成功；写入异常时返回 false
+ */
 export function saveCheckins(data: Checkins): boolean {
   try {
     wx.setStorageSync(CHECKINS_KEY, data)
@@ -125,7 +137,49 @@ export function addCheckin(spotId: string, now: Date = new Date()): CheckinResul
   }
 }
 
-/** 仅清除本小程序的两个城市漫步 key，不影响其他数据 */
+/**
+ * 读取上次选择的省/市（R13）。只校验数据形状，不判断省市是否仍存在于地区数据（由调用方校验）。
+ * @returns 合法的 { provinceId, cityId }；未保存或数据损坏时返回 null
+ */
+export function loadLastRegion(): LastRegion | null {
+  try {
+    const raw = wx.getStorageSync(LAST_REGION_KEY) as unknown
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return null
+    }
+    const source = raw as Record<string, unknown>
+    const provinceId = source.provinceId
+    const cityId = source.cityId
+    if (typeof provinceId !== 'string' || !provinceId || typeof cityId !== 'string' || !cityId) {
+      return null
+    }
+    return { provinceId, cityId }
+  } catch (error) {
+    return null
+  }
+}
+
+/**
+ * 保存上次选择的省/市（R13）。
+ * @param region 省级行政区 id 与城市 id
+ * @returns true 表示写入成功；入参不合法或写入异常时返回 false（不影响页面继续使用）
+ */
+export function saveLastRegion(region: LastRegion): boolean {
+  try {
+    if (!region || typeof region.provinceId !== 'string' || !region.provinceId || typeof region.cityId !== 'string' || !region.cityId) {
+      return false
+    }
+    wx.setStorageSync(LAST_REGION_KEY, { provinceId: region.provinceId, cityId: region.cityId })
+    return true
+  } catch (error) {
+    return false
+  }
+}
+
+/**
+ * 仅清除收藏与打卡两个“足迹”key；上次选择的地区偏好（LAST_REGION_KEY）保留，不影响其他数据。
+ * @returns true 表示清除成功；异常时返回 false
+ */
 export function clearAllWalkData(): boolean {
   try {
     wx.removeStorageSync(FAVORITES_KEY)
