@@ -1,7 +1,8 @@
 import { spots } from '../../data/spots'
-import { Spot } from '../../types/citywalk'
-import { getCityList, getVisitedSpotIds } from '../../utils/stats'
-import { loadCheckins } from '../../utils/store'
+import { City, Spot } from '../../types/citywalk'
+import { getCityById, getCityByName, getSpotsByCity } from '../../utils/regions'
+import { getVisitedSpotIds } from '../../utils/stats'
+import { loadCheckins, loadLastRegion, saveLastRegion } from '../../utils/store'
 import { buildRoutePlan, formatRouteDistance, formatRouteDuration } from '../../utils/route'
 import { computeCityViewport, hasValidCoordinate } from '../../utils/map'
 
@@ -71,8 +72,8 @@ Page({
   citySpots: [] as Spot[],
 
   data: {
-    cities: [] as string[],
     activeCity: '',
+    activeCityId: '',
     emptyCity: false,
     emptyTitle: '',
     emptySub: '',
@@ -95,54 +96,111 @@ Page({
   },
 
   onLoad(options: Record<string, string | undefined>) {
-    const cities = getCityList(spots)
-    const requestedCity = options && options.city ? safeDecode(options.city) : ''
-    let activeCity = requestedCity
-    if (!activeCity || cities.indexOf(activeCity) === -1) {
-      activeCity = cities.length > 0 ? cities[0] : ''
-    }
+    const cityIdOpt = options && options.cityId ? safeDecode(options.cityId) : ''
+    const cityNameOpt = options && options.city ? safeDecode(options.city) : ''
     const requestedStart = options && options.start ? safeDecode(options.start) : ''
-    this.setData({ cities, activeCity })
-    this.loadCity(activeCity, requestedStart)
+    let city: City | undefined
+    if (cityIdOpt) {
+      city = getCityById(cityIdOpt)
+    }
+    if (!city && cityNameOpt) {
+      city = getCityByName(cityNameOpt)
+    }
+    if (!city) {
+      const last = loadLastRegion()
+      if (last && last.cityId) {
+        city = getCityById(last.cityId)
+      }
+    }
+    if (!city) {
+      city = this.resolveDefaultCity()
+    }
+    if (city) {
+      this.loadCity(city.id, requestedStart)
+    } else {
+      this.showEmptyCity(null)
+    }
   },
 
   onShow() {
+    const last = loadLastRegion()
+    if (last && last.cityId && last.cityId !== this.data.activeCityId) {
+      const city = getCityById(last.cityId)
+      if (city) {
+        this.loadCity(city.id, '')
+        return
+      }
+    }
     if (this.citySpots.length > 0) {
       this.refreshView()
     }
   },
 
-  getValidCitySpots(city: string): Spot[] {
-    return spots.filter(spot => spot.city === city && hasValidCoordinate(spot))
+  /** 没有显式城市参数/共享 lastRegion 时的默认城市：优先成都，其次第一个有地点城市 */
+  resolveDefaultCity(): City | undefined {
+    const chengdu = getCityByName('成都')
+    if (chengdu) {
+      return chengdu
+    }
+    const firstSpot = spots.find(hasValidCoordinate)
+    if (!firstSpot) {
+      return undefined
+    }
+    if (firstSpot.cityId) {
+      const byId = getCityById(firstSpot.cityId)
+      if (byId) {
+        return byId
+      }
+    }
+    return getCityByName(firstSpot.city)
   },
 
-  /** 切换/载入一个城市：确定起点与默认勾选的未打卡地点 */
-  loadCity(city: string, preferredStartId: string) {
-    const citySpots = this.getValidCitySpots(city)
+  getValidCitySpots(cityId: string): Spot[] {
+    if (!cityId) {
+      return []
+    }
+    return getSpotsByCity(cityId).filter(hasValidCoordinate)
+  },
+
+  /** 城市无可用地点时的空状态 */
+  showEmptyCity(city: City | null) {
+    this.citySpots = []
+    this.setData({
+      activeCity: city ? city.name : '',
+      activeCityId: city ? city.id : '',
+      emptyCity: true,
+      emptyTitle: city ? '这个城市暂时没有可漫步的地点' : '还没有可漫步的城市',
+      emptySub: city ? '换一个城市看看，或者等待地点数据补充。' : '地点数据还在整理中，稍后再来看看吧。',
+      startId: '',
+      selectedIds: [],
+      startOptions: [],
+      visitOptions: [],
+      routeItems: [],
+      markers: [],
+      polyline: [],
+      routeReady: false,
+      routeHint: '',
+      totalDistanceText: '',
+      totalMinutesText: '',
+      mapLatitude: 0,
+      mapLongitude: 0,
+      mapScale: 11,
+      mapError: false,
+    })
+  },
+
+  /** 切换/载入一个城市：写入共享 lastRegion，确定起点与默认勾选的未打卡地点 */
+  loadCity(cityId: string, preferredStartId: string) {
+    const city = getCityById(cityId)
+    if (!city) {
+      this.showEmptyCity(null)
+      return
+    }
+    saveLastRegion({ provinceId: city.provinceId, cityId: city.id })
+    const citySpots = this.getValidCitySpots(city.id)
     this.citySpots = citySpots
     if (citySpots.length === 0) {
-      const hasCity = !!city && this.data.cities.indexOf(city) >= 0
-      this.setData({
-        activeCity: city,
-        emptyCity: true,
-        emptyTitle: hasCity ? '这个城市暂时没有可漫步的地点' : '还没有可漫步的城市',
-        emptySub: hasCity ? '换一个城市看看，或者等待地点数据补充。' : '地点数据还在整理中，稍后再来看看吧。',
-        startId: '',
-        selectedIds: [],
-        startOptions: [],
-        visitOptions: [],
-        routeItems: [],
-        markers: [],
-        polyline: [],
-        routeReady: false,
-        routeHint: '',
-        totalDistanceText: '',
-        totalMinutesText: '',
-        mapLatitude: 0,
-        mapLongitude: 0,
-        mapScale: 11,
-        mapError: false,
-      })
+      this.showEmptyCity(city)
       return
     }
 
@@ -160,7 +218,8 @@ Page({
       selectedIds = others.slice(0, MAX_STOPS).map(spot => spot.id)
     }
     this.setData({
-      activeCity: city,
+      activeCity: city.name,
+      activeCityId: city.id,
       emptyCity: false,
       emptyTitle: '',
       emptySub: '',
@@ -267,13 +326,11 @@ Page({
     }
   },
 
-  onCityTap(e: { currentTarget?: { dataset?: { city?: string } } }) {
-    const city = e.currentTarget && e.currentTarget.dataset ? String(e.currentTarget.dataset.city || '') : ''
-    if (!city || city === this.data.activeCity) {
-      return
-    }
-    this.setData({ activeCity: city, startId: '', selectedIds: [] })
-    this.loadCity(city, '')
+  /** 打开区域页选城市；选中后写入共享 lastRegion，返回时 onShow 自动切换 */
+  onChooseCity() {
+    const cityId = this.data.activeCityId
+    const query = cityId ? `?cityId=${encodeURIComponent(cityId)}` : ''
+    wx.navigateTo({ url: `/pages/regions/regions${query}` })
   },
 
   /** 切换起点；旧起点自动加入待选列表，新起点从待选列表中移除 */

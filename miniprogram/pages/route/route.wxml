@@ -4,19 +4,13 @@
     <view class="route-heading serif">把想去的街巷，串成一条顺路的线</view>
     <view class="route-sub">选一个起点，再勾选想打卡的地点，自动排出顺路顺序</view>
 
-    <scroll-view scroll-x class="city-scroll" enhanced show-scrollbar="{{false}}">
-      <view class="city-row">
-        <view
-          wx:for="{{cities}}"
-          wx:key="*this"
-          class="city-chip {{activeCity === item ? 'city-chip--active' : ''}}"
-          data-city="{{item}}"
-          bindtap="onCityTap"
-          hover-class="chip-hover"
-          hover-stay-time="60"
-        >{{item}}</view>
+    <view class="route-city-row">
+      <view class="route-city-switch" bindtap="onChooseCity" hover-class="chip-hover" hover-stay-time="60">
+        <text class="route-city-name serif">{{activeCity || '选择城市'}}</text>
+        <text class="route-city-arrow">切换城市 ›</text>
       </view>
-    </scroll-view>
+      <view class="route-city-hint">与地图共用城市选择</view>
+    </view>
   </view>
 
   <view wx:if="{{emptyCity}}" class="empty-card route-empty">

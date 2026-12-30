@@ -53,6 +53,33 @@
   margin-top: 18rpx;
 }
 
+.city-switch {
+  display: flex;
+  align-items: center;
+  height: 80rpx;
+  padding: 0 26rpx;
+  border: 2rpx solid #223B34;
+  border-radius: 999rpx;
+  background: #FFFDF8;
+  flex-shrink: 0;
+  box-shadow: 0 8rpx 18rpx rgba(34, 59, 52, 0.08);
+}
+
+.city-switch-name {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 2rpx;
+}
+
+.city-switch-arrow {
+  margin-left: 14rpx;
+  font-size: 22rpx;
+  color: #C8603F;
+  letter-spacing: 1rpx;
+  font-weight: 600;
+}
+
 .city-row {
   display: flex;
   align-items: center;

@@ -30,6 +30,47 @@
   white-space: nowrap;
 }
 
+.route-city-row {
+  display: flex;
+  align-items: center;
+  margin-top: 22rpx;
+}
+
+.route-city-switch {
+  display: flex;
+  align-items: center;
+  height: 80rpx;
+  padding: 0 26rpx;
+  border: 2rpx solid #223B34;
+  border-radius: 999rpx;
+  background: #FFFDF8;
+  flex-shrink: 0;
+  box-shadow: 0 8rpx 18rpx rgba(34, 59, 52, 0.08);
+}
+
+.route-city-name {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 2rpx;
+}
+
+.route-city-arrow {
+  margin-left: 14rpx;
+  font-size: 22rpx;
+  color: #C8603F;
+  letter-spacing: 1rpx;
+  font-weight: 600;
+}
+
+.route-city-hint {
+  margin-left: 16rpx;
+  font-size: 21rpx;
+  line-height: 1.4;
+  color: #9C896C;
+  letter-spacing: 1rpx;
+}
+
 .city-row {
   display: inline-flex;
   align-items: center;

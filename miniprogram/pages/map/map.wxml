@@ -9,16 +9,9 @@
     </view>
 
     <view class="map-toolbar">
-      <view class="city-row">
-        <view
-          wx:for="{{cities}}"
-          wx:key="*this"
-          class="city-chip {{activeCity === item ? 'city-chip--active' : ''}}"
-          data-city="{{item}}"
-          bindtap="onCityTap"
-          hover-class="chip-hover"
-          hover-stay-time="60"
-        >{{item}}</view>
+      <view class="city-switch" bindtap="onChooseCity" hover-class="chip-hover" hover-stay-time="60">
+        <text class="city-switch-name serif">{{activeCity || '选择城市'}}</text>
+        <text class="city-switch-arrow">切换城市 ›</text>
       </view>
       <view class="map-legend">
         <view class="legend-item">
@@ -47,7 +40,7 @@
     <view class="empty-mark serif">路</view>
     <view class="empty-title serif">{{emptyTitle}}</view>
     <view class="empty-sub">{{emptySub}}</view>
-    <view class="empty-action" bindtap="onGoSpots" hover-class="btn-hover">去地点列表看看</view>
+    <view class="empty-action" bindtap="onChooseCity" hover-class="btn-hover">换一个城市</view>
   </view>
 
   <block wx:else>

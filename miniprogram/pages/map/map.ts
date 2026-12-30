@@ -1,28 +1,35 @@
 import { spots } from '../../data/spots'
-import { Spot, SpotCardVM, WalkMarker } from '../../types/citywalk'
+import { City, Spot, SpotCardVM, WalkMarker } from '../../types/citywalk'
 import { MarkerFilter } from '../../types/map'
-import { buildSpotCards, getCityList, getVisitedSpotIds } from '../../utils/stats'
-import { addCheckin, loadCheckins, loadFavorites } from '../../utils/store'
+import { buildSpotCards, getVisitedSpotIds } from '../../utils/stats'
+import { addCheckin, loadCheckins, loadFavorites, loadLastRegion, saveLastRegion } from '../../utils/store'
 import { toDateKey } from '../../utils/date'
 import { computeCityViewport, hasValidCoordinate } from '../../utils/map'
+import { getCityById, getCityByName, getSpotsByCity } from '../../utils/regions'
 
-/** 地图页自己维护的最近浏览城市（后续与 B 的 lastRegion 统一） */
-const MAP_LAST_CITY_KEY = 'citywalk:map:lastCity:v1'
+/** 旧版地图页自己维护的 key：仅用于迁移到共享的 lastRegion，迁移后删除 */
+const LEGACY_LAST_CITY_KEY = 'citywalk:map:lastCity:v1'
 
-function readSavedCity(): string {
+/** 兼容旧数据：把旧的地图 lastCity 名称迁移成共享 lastRegion（省 id + 城市 id） */
+function migrateLegacyLastCity(): City | undefined {
   try {
-    const value = wx.getStorageSync(MAP_LAST_CITY_KEY)
-    return typeof value === 'string' ? value : ''
+    const legacy = wx.getStorageSync(LEGACY_LAST_CITY_KEY)
+    if (typeof legacy !== 'string' || !legacy) {
+      return undefined
+    }
+    const city = getCityByName(legacy)
+    if (!city) {
+      return undefined
+    }
+    saveLastRegion({ provinceId: city.provinceId, cityId: city.id })
+    try {
+      wx.removeStorageSync(LEGACY_LAST_CITY_KEY)
+    } catch (error) {
+      // 删除旧 key 失败不影响迁移结果
+    }
+    return city
   } catch (error) {
-    return ''
-  }
-}
-
-function saveCity(city: string): void {
-  try {
-    wx.setStorageSync(MAP_LAST_CITY_KEY, city)
-  } catch (error) {
-    // 存储失败不影响当前浏览，下次进入使用默认第一个城市
+    return undefined
   }
 }
 
@@ -35,8 +42,8 @@ Page({
   markerSpotIds: {} as Record<number, string>,
 
   data: {
-    cities: [] as string[],
     activeCity: '',
+    activeCityId: '',
     mapLatitude: 0,
     mapLongitude: 0,
     mapScale: 11,
@@ -55,16 +62,53 @@ Page({
   },
 
   onLoad() {
-    const cities = getCityList(spots)
-    const savedCity = readSavedCity()
-    const initialCity = savedCity && cities.indexOf(savedCity) >= 0
-      ? savedCity
-      : (cities.length > 0 ? cities[0] : '')
-    this.setData({
-      cities,
-      activeCity: initialCity,
-    })
-    this.setCityView(initialCity)
+    const initialCity = this.resolveInitialCity()
+    if (initialCity) {
+      this.setCityView(initialCity.id)
+    } else {
+      this.showEmptyCity(null)
+    }
+  },
+
+  /** 解析首次进入的初始城市：共享 lastRegion -> 旧 lastCity 迁移 -> 成都 -> 第一个有地点城市 */
+  resolveInitialCity(): City | undefined {
+    const last = loadLastRegion()
+    if (last && last.cityId) {
+      const city = getCityById(last.cityId)
+      if (city) {
+        return city
+      }
+    }
+    const migrated = migrateLegacyLastCity()
+    if (migrated) {
+      return migrated
+    }
+    const chengdu = getCityByName('成都')
+    if (chengdu) {
+      return chengdu
+    }
+    const firstSpot = spots.find(hasValidCoordinate)
+    if (!firstSpot) {
+      return undefined
+    }
+    if (firstSpot.cityId) {
+      const byId = getCityById(firstSpot.cityId)
+      if (byId) {
+        return byId
+      }
+    }
+    return getCityByName(firstSpot.city)
+  },
+
+  /** 根据地点找到所属城市对象（优先 cityId，其次短名兼容旧数据） */
+  resolveCityForSpot(spot: Spot): City | undefined {
+    if (spot.cityId) {
+      const byId = getCityById(spot.cityId)
+      if (byId) {
+        return byId
+      }
+    }
+    return getCityByName(spot.city)
   },
 
   onShow() {
@@ -77,19 +121,47 @@ Page({
         if (hasValidCoordinate(focusSpot)) {
           this.focusSpotView(focusSpot)
         } else {
-          // 坐标异常的地点不强行加 marker，回退到它所在城市的可用视野/空状态
-          this.setCityView(focusSpot.city)
+          const city = this.resolveCityForSpot(focusSpot)
+          if (city) {
+            this.setCityView(city.id)
+          } else {
+            this.showEmptyCity(null)
+          }
         }
         return
       }
     }
+
+    // 区域页选城后会写入共享 lastRegion；发现城市变了就切换地图城市
+    const last = loadLastRegion()
+    if (last && last.cityId && last.cityId !== this.data.activeCityId) {
+      const city = getCityById(last.cityId)
+      if (city) {
+        this.selectedSpotId = ''
+        this.calloutSpotId = ''
+        this.setCityView(city.id)
+        return
+      }
+    }
+
+    if (!this.data.activeCityId) {
+      const initialCity = this.resolveInitialCity()
+      if (initialCity) {
+        this.setCityView(initialCity.id)
+        return
+      }
+    }
+
     // 普通切回地图时只刷新标记与卡片的最新状态，不重置用户当前的拖动/缩放
     this.refreshMarkers()
   },
 
-  /** 取一个城市里坐标合法的地点；坐标缺失/非法的地点不用于地图 */
-  getValidCitySpots(city: string): Spot[] {
-    return spots.filter(spot => spot.city === city && hasValidCoordinate(spot))
+  /** 取一个城市里坐标合法的地点；不再依赖 getCityList 顺序或 60 个城市 chips */
+  getValidCitySpots(cityId: string): Spot[] {
+    if (!cityId) {
+      return []
+    }
+    return getSpotsByCity(cityId).filter(hasValidCoordinate)
   },
 
   /** 一次读取本地存储并生成地图页常用状态 */
@@ -194,10 +266,10 @@ Page({
    * 用于：点选 marker、从其他页面返回地图、地图空白处关闭气泡、筛选、打卡后刷新。
    */
   refreshMarkers() {
-    const activeCity = this.data.activeCity
-    const citySpots = this.getValidCitySpots(activeCity)
+    const cityId = this.data.activeCityId
+    const citySpots = this.getValidCitySpots(cityId)
     if (citySpots.length === 0) {
-      this.showEmptyCity(activeCity)
+      this.showEmptyCity(getCityById(cityId) || null)
       return
     }
     const viewState = this.buildViewState(citySpots, this.data.markerFilter)
@@ -215,9 +287,17 @@ Page({
    * 切换城市（或首次进入一个城市）时才设置地图中心与缩放，
    * 同时在一个 setData 中提交城市标签、markers、中心和选中卡片，避免状态不一致。
    */
-  setCityView(city: string) {
-    const citySpots = this.getValidCitySpots(city)
+  setCityView(cityId: string) {
+    const city = getCityById(cityId)
+    if (!city) {
+      this.showEmptyCity(null)
+      return
+    }
+    saveLastRegion({ provinceId: city.provinceId, cityId: city.id })
+    const citySpots = this.getValidCitySpots(city.id)
     if (citySpots.length === 0) {
+      this.selectedSpotId = ''
+      this.calloutSpotId = ''
       this.showEmptyCity(city)
       return
     }
@@ -229,9 +309,9 @@ Page({
     }
     const viewState = this.buildViewState(citySpots, 'all')
     const viewport = computeCityViewport(citySpots)
-    saveCity(city)
     this.setData({
-      activeCity: city,
+      activeCity: city.name,
+      activeCityId: city.id,
       markerFilter: 'all',
       markers: viewState.markers,
       selectedSpot: viewState.selectedSpot,
@@ -250,13 +330,13 @@ Page({
   },
 
   /** 城市没有可用地点时显示友好的空状态，而不是空白地图 */
-  showEmptyCity(city: string) {
+  showEmptyCity(city: City | null) {
     this.markerSpotIds = {}
     this.selectedSpotId = ''
     this.calloutSpotId = ''
-    const hasCity = !!city && this.data.cities.indexOf(city) >= 0
     this.setData({
-      activeCity: city,
+      activeCity: city ? city.name : '',
+      activeCityId: city ? city.id : '',
       markerFilter: 'all',
       markers: [],
       selectedSpot: null,
@@ -266,8 +346,8 @@ Page({
       cityTotal: 0,
       emptyHint: '点一下地图上的图钉，看看这是哪里。',
       emptyCity: true,
-      emptyTitle: hasCity ? '这个城市暂时没有可漫步的地点' : '还没有可漫步的城市',
-      emptySub: hasCity ? '换一个城市看看，或者等待地点数据补充。' : '地点数据正在整理中，稍后再来看看吧。',
+      emptyTitle: city ? '这个城市暂时没有可漫步的地点' : '还没有可漫步的城市',
+      emptySub: city ? '换一个城市看看，或者等待地点数据补充。' : '地点数据还在整理中，稍后再来看看吧。',
       mapLatitude: 0,
       mapLongitude: 0,
       mapScale: 11,
@@ -277,21 +357,27 @@ Page({
 
   /** 从详情页「在地图中查看」进入：切到该地点所在城市，聚焦该地点并显示气泡 */
   focusSpotView(spot: Spot) {
-    if (!hasValidCoordinate(spot)) {
-      this.setCityView(spot.city)
+    const city = this.resolveCityForSpot(spot)
+    if (!city) {
+      this.showEmptyCity(null)
       return
     }
-    const citySpots = this.getValidCitySpots(spot.city)
+    saveLastRegion({ provinceId: city.provinceId, cityId: city.id })
+    if (!hasValidCoordinate(spot)) {
+      this.setCityView(city.id)
+      return
+    }
+    const citySpots = this.getValidCitySpots(city.id)
     if (citySpots.length === 0) {
-      this.showEmptyCity(spot.city)
+      this.showEmptyCity(city)
       return
     }
     this.selectedSpotId = spot.id
     this.calloutSpotId = spot.id
     const viewState = this.buildViewState(citySpots, 'all')
-    saveCity(spot.city)
     this.setData({
-      activeCity: spot.city,
+      activeCity: city.name,
+      activeCityId: city.id,
       markerFilter: 'all',
       markers: viewState.markers,
       selectedSpot: viewState.selectedSpot,
@@ -311,21 +397,18 @@ Page({
 
   /** 显式回到当前城市的全城视野（例如用户拖动/缩放地图之后） */
   onResetView() {
-    if (!this.data.activeCity) {
+    if (!this.data.activeCityId) {
       return
     }
     this.calloutSpotId = ''
-    this.setCityView(this.data.activeCity)
+    this.setCityView(this.data.activeCityId)
   },
 
-  onCityTap(e: { currentTarget?: { dataset?: { city?: string } } }) {
-    const city = e.currentTarget && e.currentTarget.dataset ? String(e.currentTarget.dataset.city || '') : ''
-    if (!city || city === this.data.activeCity) {
-      return
-    }
-    this.selectedSpotId = ''
-    this.calloutSpotId = ''
-    this.setCityView(city)
+  /** 打开 B 的区域页选城市；选中后写入共享 lastRegion，返回地图时 onShow 自动切换 */
+  onChooseCity() {
+    const cityId = this.data.activeCityId
+    const query = cityId ? `?cityId=${encodeURIComponent(cityId)}` : ''
+    wx.navigateTo({ url: `/pages/regions/regions${query}` })
   },
 
   /**
@@ -365,7 +448,7 @@ Page({
     if (raw === this.data.markerFilter) {
       return
     }
-    const citySpots = this.getValidCitySpots(this.data.activeCity)
+    const citySpots = this.getValidCitySpots(this.data.activeCityId)
     if (citySpots.length === 0) {
       return
     }
@@ -424,11 +507,11 @@ Page({
 
   /** 地图加载失败后的重试 */
   onRetryMap() {
-    if (!this.data.activeCity) {
+    if (!this.data.activeCityId) {
       return
     }
     this.setData({ mapError: false }, () => {
-      this.setCityView(this.data.activeCity)
+      this.setCityView(this.data.activeCityId)
     })
   },
 
@@ -439,17 +522,13 @@ Page({
     wx.navigateTo({ url: `/pages/detail/detail?id=${this.selectedSpotId}` })
   },
 
-  /** 进入路线规划：带上当前城市与当前选中地点（作为默认起点） */
+  /** 进入路线规划：带上当前城市 id 与当前选中地点（作为默认起点） */
   onGoRoute() {
-    if (!this.data.activeCity) {
+    if (!this.data.activeCityId) {
       return
     }
-    const city = encodeURIComponent(this.data.activeCity)
+    const cityId = encodeURIComponent(this.data.activeCityId)
     const start = this.selectedSpotId ? `&start=${encodeURIComponent(this.selectedSpotId)}` : ''
-    wx.navigateTo({ url: `/pages/route/route?city=${city}${start}` })
-  },
-
-  onGoSpots() {
-    wx.navigateTo({ url: '/pages/spots/spots' })
+    wx.navigateTo({ url: `/pages/route/route?cityId=${cityId}${start}` })
   },
 })
