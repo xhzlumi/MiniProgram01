@@ -40,6 +40,7 @@
       enable-rotate="{{false}}"
       enable-overlooking="{{false}}"
       bindmarkertap="onMarkerTap"
+      bindtap="onMapTap"
     ></map>
   </view>
 

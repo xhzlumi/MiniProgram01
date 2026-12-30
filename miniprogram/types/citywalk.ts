@@ -100,6 +100,20 @@ export interface MapPoint {
   longitude: number
 }
 
+/** 地图 marker 上的气泡（原生 callout） */
+export interface WalkMarkerCallout {
+  content: string
+  color?: string
+  fontSize?: number
+  borderRadius?: number
+  bgColor?: string
+  padding?: number
+  display?: 'ALWAYS' | 'BYCLICK'
+  textAlign?: 'left' | 'center' | 'right'
+  anchorX?: number
+  anchorY?: number
+}
+
 /** 原生 map 组件的 Marker 对象 */
 export interface WalkMarker {
   id: number
@@ -109,4 +123,5 @@ export interface WalkMarker {
   width: number
   height: number
   zIndex?: number
+  callout?: WalkMarkerCallout
 }
