@@ -69,6 +69,44 @@
     </view>
   </view>
 
+  <view class="nation-card" bindtap="onOpenRegions" hover-class="btn-hover">
+    <view class="nation-stamp">
+      <text class="nation-stamp-num">{{provinceCount}}</text>
+      <text class="nation-stamp-unit">省级行政区</text>
+    </view>
+    <view class="nation-copy">
+      <view class="eyebrow">EXPLORE NATIONWIDE</view>
+      <view class="nation-title serif">全国漫步</view>
+      <view class="nation-sub">去 {{stats.totalCityCount}} 座城市，点亮下一枚印章</view>
+    </view>
+    <view class="nation-go">
+      <text>选城市</text>
+      <text class="nation-go-arrow">→</text>
+    </view>
+  </view>
+
+  <view class="quick-section">
+    <view class="quick-head">
+      <view class="quick-title">热门城市</view>
+      <view class="quick-hint">点一下，直接去这座城</view>
+    </view>
+    <scroll-view class="quick-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="quick-row">
+        <view
+          wx:for="{{quickCities}}"
+          wx:key="id"
+          class="quick-chip"
+          data-city-id="{{item.id}}"
+          bindtap="onQuickCity"
+          hover-class="btn-hover"
+        >
+          <view class="quick-dot"></view>
+          <text>{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
   <view class="section-head">
     <view>
       <view class="eyebrow">CURATED FOR YOU</view>

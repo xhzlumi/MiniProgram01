@@ -1,6 +1,6 @@
 import { provinces } from '../data/regions'
 import { spots } from '../data/spots'
-import { City, Province, Spot } from '../types/citywalk'
+import { City, Province, RegionGroup, Spot } from '../types/citywalk'
 
 /**
  * 地区查询工具（成员 B · R6）。
@@ -32,6 +32,44 @@ function normalizeKeyword(value: string): string {
  */
 export function getProvinces(): Province[] {
   return provinces.slice().sort((a, b) => (a.order || 0) - (b.order || 0))
+}
+
+/**
+ * 取大区顺序：按全国数据中首次出现的顺序返回（华北、东北、华东、华中、华南、西南、西北、港澳台）。
+ * @returns 新的大区名称数组；数据为空时返回空数组
+ */
+export function getRegionGroups(): RegionGroup[] {
+  const groups: RegionGroup[] = []
+  for (const province of getProvinces()) {
+    if (groups.indexOf(province.region) === -1) {
+      groups.push(province.region)
+    }
+  }
+  return groups
+}
+
+/**
+ * 取城市项的行政级别后缀，用于城市芯片/结果标题上的小徽标：
+ * 自治州 -> '自治州'、地区 -> '地区'、盟 -> '盟'、直辖市 -> '直辖市'、特别行政区 -> '特别行政区'；
+ * 地级市返回空字符串（普通城市不显示后缀）。
+ * @param city 城市 / 地级项
+ * @returns 展示用后缀；地级市为空字符串
+ */
+export function getCityKindLabel(city: City): string {
+  switch (city.kind) {
+    case 'autonomousPrefecture':
+      return '自治州'
+    case 'prefecture':
+      return '地区'
+    case 'league':
+      return '盟'
+    case 'municipality':
+      return '直辖市'
+    case 'specialAdministrativeRegion':
+      return '特别行政区'
+    default:
+      return ''
+  }
 }
 
 /**

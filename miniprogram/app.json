@@ -4,7 +4,8 @@
     "pages/spots/spots",
     "pages/detail/detail",
     "pages/map/map",
-    "pages/mine/mine"
+    "pages/mine/mine",
+    "pages/regions/regions"
   ],
   "window": {
     "navigationBarTextStyle": "black",

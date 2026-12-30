@@ -40,6 +40,23 @@ export type Favorites = string[]
 /** 地点列表筛选状态 */
 export type SpotFilter = 'all' | 'unvisited' | 'visited'
 
+/**
+ * 地点筛选条件（成员 B · R7）：所有字段可选，未传或为空表示不限制该项。
+ * 由 utils/stats.ts 的 filterSpots 消费，供地区页、搜索与列表筛选复用。
+ */
+export interface SpotQuery {
+  /** 省级行政区 id（对应 Spot.provinceId） */
+  provinceId?: string
+  /** 城市 id（对应 Spot.cityId） */
+  cityId?: string
+  /** 地点分类（对应 Spot.category，精确匹配） */
+  category?: string
+  /** 关键字：匹配名称、城市、区县、分类、简介与地址（忽略大小写） */
+  keyword?: string
+  /** 为 true 时只保留 hot 为 true 的地点 */
+  onlyHot?: boolean
+}
+
 /** 地点卡片视图模型（可直接 setData） */
 export interface SpotCardVM {
   id: string

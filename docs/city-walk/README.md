@@ -104,5 +104,6 @@
 | [05-map-chengdu.png](./screenshots/05-map-chengdu.png) / [06-map-hangzhou.png](./screenshots/06-map-hangzhou.png) | 成都/杭州地图、6 个 marker、底部地点卡 |
 | [07-mine-overview.png](./screenshots/07-mine-overview.png) / [08-mine-records.png](./screenshots/08-mine-records.png) | 我的足迹统计、日历、当日明细、最近打卡、收藏 |
 | [09-mine-empty.png](./screenshots/09-mine-empty.png) | 清空本机足迹后的空状态 |
+| [10-home-nation-entry.png](./screenshots/10-home-nation-entry.png) | S3 升级后的首页：“全国漫步”入口卡（34 个省级行政区 / 16 座城市）与热门城市 chips（当前数据 54 个地点） |
 
 未验证项（如实记录）：尚未做真机预览；非法地点 id 页面通过代码审查但未在模拟器手动触发；连续天数跨天分支通过代码/用例审查而非真实隔天设备测试。答辩前建议在真机上完整走一遍主流程。
