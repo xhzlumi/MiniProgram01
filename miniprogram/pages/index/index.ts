@@ -1,54 +1,67 @@
-// index.ts
-// 获取应用实例
-const app = getApp<IAppOption>()
-const defaultAvatarUrl = 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0'
+import { spots } from '../../data/spots'
+import { SpotCardVM, WalkStats } from '../../types/citywalk'
+import { buildSpotCards, getWalkStats, pickRecommended } from '../../utils/stats'
+import { loadCheckins, loadFavorites } from '../../utils/store'
 
-Component({
+const EMPTY_STATS: WalkStats = {
+  visitedSpotCount: 0,
+  totalSpotCount: 0,
+  visitedCityCount: 0,
+  totalCityCount: 0,
+  currentStreak: 0,
+  favoriteCount: 0,
+  totalCheckinCount: 0,
+  totalSpotPercent: 0,
+}
+
+Page({
   data: {
-    motto: 'Hello World',
-    userInfo: {
-      avatarUrl: defaultAvatarUrl,
-      nickName: '',
-    },
-    hasUserInfo: false,
-    canIUseGetUserProfile: wx.canIUse('getUserProfile'),
-    canIUseNicknameComp: wx.canIUse('input.type.nickname'),
+    stats: EMPTY_STATS as WalkStats,
+    recommended: [] as SpotCardVM[],
+    progressStyle: 'width: 0%;',
   },
-  methods: {
-    // 事件处理函数
-    bindViewTap() {
-      wx.navigateTo({
-        url: '../logs/logs',
-      })
-    },
-    onChooseAvatar(e: any) {
-      const { avatarUrl } = e.detail
-      const { nickName } = this.data.userInfo
-      this.setData({
-        "userInfo.avatarUrl": avatarUrl,
-        hasUserInfo: nickName && avatarUrl && avatarUrl !== defaultAvatarUrl,
-      })
-    },
-    onInputChange(e: any) {
-      const nickName = e.detail.value
-      const { avatarUrl } = this.data.userInfo
-      this.setData({
-        "userInfo.nickName": nickName,
-        hasUserInfo: nickName && avatarUrl && avatarUrl !== defaultAvatarUrl,
-      })
-    },
-    getUserProfile() {
-      // 推荐使用wx.getUserProfile获取用户信息，开发者每次通过该接口获取用户个人信息均需用户确认，开发者妥善保管用户快速填写的头像昵称，避免重复弹窗
-      wx.getUserProfile({
-        desc: '展示用户信息', // 声明获取用户个人信息后的用途，后续会展示在弹窗中，请谨慎填写
-        success: (res) => {
-          console.log(res)
-          this.setData({
-            userInfo: res.userInfo,
-            hasUserInfo: true
-          })
-        }
-      })
-    },
+
+  onShow() {
+    this.refresh()
+  },
+
+  /** 以本地存储为准，重新计算护照统计与推荐卡片 */
+  refresh() {
+    const checkins = loadCheckins()
+    const favorites = loadFavorites()
+    const stats = getWalkStats(checkins, favorites, spots)
+    const picks = pickRecommended(spots, checkins, 3)
+    const allCards = buildSpotCards(spots, checkins, favorites, 'all')
+    const cardById: Record<string, SpotCardVM> = {}
+    for (const card of allCards) {
+      cardById[card.id] = card
+    }
+    const recommended: SpotCardVM[] = []
+    picks.forEach((spot, index) => {
+      const card = cardById[spot.id]
+      if (card) {
+        recommended.push({ ...card, delay: index * 70 })
+      }
+    })
+    this.setData({ stats, recommended, progressStyle: `width: ${stats.totalSpotPercent}%;` })
+  },
+
+  onStartWalk() {
+    wx.navigateTo({ url: '/pages/spots/spots' })
+  },
+
+  onViewAll() {
+    wx.navigateTo({ url: '/pages/spots/spots' })
+  },
+
+  onOpenMap() {
+    wx.switchTab({ url: '/pages/map/map' })
+  },
+
+  onSelectSpot(e: { detail?: { id?: string } }) {
+    const id = e.detail && e.detail.id
+    if (id) {
+      wx.navigateTo({ url: `/pages/detail/detail?id=${id}` })
+    }
   },
 })

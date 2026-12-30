@@ -1,0 +1,33 @@
+<view
+  class="spot-card"
+  style="animation-delay: {{delay}}ms;"
+  bindtap="onCardTap"
+  hover-class="spot-card--hover"
+  hover-stay-time="80"
+>
+  <view class="spot-cover-wrap">
+    <image class="spot-cover" src="{{spot.cover}}" mode="aspectFill" lazy-load="{{true}}" />
+    <view class="spot-cover-shade"></view>
+    <view class="spot-category">{{spot.category}}</view>
+    <view wx:if="{{favorite}}" class="spot-fav">
+      <image class="spot-fav-icon" src="/assets/icons/heart-filled.png" mode="aspectFit" />
+    </view>
+    <view wx:if="{{checked}}" class="spot-stamp">已 打 卡</view>
+  </view>
+  <view class="spot-body">
+    <view class="spot-meta">
+      <text class="spot-meta-city">{{spot.city}}</text>
+      <text class="spot-meta-dot">·</text>
+      <text class="spot-meta-district">{{spot.district}}</text>
+    </view>
+    <view class="spot-name">{{spot.name}}</view>
+    <view class="spot-summary">{{spot.summary}}</view>
+    <view class="spot-foot">
+      <view class="spot-status {{checked ? 'spot-status--checked' : ''}}">
+        <view class="spot-status-dot"></view>
+        <text>{{checked ? '已打卡' : '未打卡'}}</text>
+      </view>
+      <view class="spot-go">去漫步<text class="spot-go-arrow">→</text></view>
+    </view>
+  </view>
+</view>

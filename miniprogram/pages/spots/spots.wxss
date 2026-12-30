@@ -1,0 +1,98 @@
+.spots-page {
+  padding-top: 36rpx;
+}
+
+.list-head {
+  padding: 0 4rpx;
+}
+
+.list-title {
+  margin-top: 12rpx;
+  font-size: 58rpx;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 3rpx;
+}
+
+.list-summary {
+  margin-top: 14rpx;
+  font-size: 25rpx;
+  line-height: 1.5;
+  color: #7E7A6D;
+  letter-spacing: 1rpx;
+}
+
+.summary-num {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 0;
+}
+
+.summary-num--accent {
+  color: #C8603F;
+}
+
+.summary-sep {
+  margin: 0 12rpx;
+  color: #C9BBA2;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 30rpx;
+}
+
+.filter-chip {
+  display: flex;
+  align-items: center;
+  height: 76rpx;
+  margin-right: 16rpx;
+  margin-bottom: 12rpx;
+  padding: 0 28rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 999rpx;
+  background: rgba(255, 253, 248, 0.72);
+  color: #52645E;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+
+.chip-hover {
+  transform: scale(0.96);
+}
+
+.filter-chip--active {
+  border-color: #223B34;
+  background: #223B34;
+  color: #FFFDF8;
+  box-shadow: 0 10rpx 22rpx rgba(34, 59, 52, 0.20);
+}
+
+.filter-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.filter-count {
+  margin-left: 12rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23rpx;
+  opacity: 0.58;
+}
+
+.spot-list {
+  margin-top: 26rpx;
+}
+
+.list-foot {
+  margin-top: 32rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #9A9281;
+  letter-spacing: 2rpx;
+}

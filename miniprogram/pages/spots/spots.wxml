@@ -1,0 +1,50 @@
+<view class="page spots-page">
+  <view class="list-head">
+    <view class="eyebrow">PLACES TO WANDER</view>
+    <view class="list-title serif">今天，去哪走走？</view>
+    <view class="list-summary">
+      <text class="summary-num">{{totalCount}}</text>
+      <text> 个地点</text>
+      <text class="summary-sep">·</text>
+      <text>已打卡 </text>
+      <text class="summary-num summary-num--accent">{{visitedCount}}</text>
+      <text> 个</text>
+    </view>
+  </view>
+
+  <view class="filter-bar">
+    <view
+      wx:for="{{filters}}"
+      wx:key="key"
+      class="filter-chip {{activeFilter === item.key ? 'filter-chip--active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onFilterTap"
+      hover-class="chip-hover"
+      hover-stay-time="60"
+    >
+      <text class="filter-label">{{item.label}}</text>
+      <text class="filter-count">{{item.count}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{visibleSpots.length}}" class="spot-list">
+    <spot-card
+      wx:for="{{visibleSpots}}"
+      wx:key="id"
+      spot="{{item}}"
+      checked="{{item.checked}}"
+      favorite="{{item.favorite}}"
+      delay="{{item.delay}}"
+      bind:select="onSelectSpot"
+    />
+  </view>
+
+  <view wx:else class="empty-card">
+    <view class="empty-mark serif">空</view>
+    <view class="empty-title serif">这个筛选下暂时没有地点</view>
+    <view class="empty-sub">换一个筛选看看，或者把所有地点都走一遍。</view>
+    <view class="empty-btn" bindtap="onClearFilter" hover-class="btn-hover">查看全部地点</view>
+  </view>
+
+  <view class="list-foot">走过的每一步，都会留在这本护照里。</view>
+</view>

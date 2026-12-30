@@ -1,0 +1,71 @@
+<view class="map-page">
+  <view class="map-top">
+    <view class="eyebrow">WANDER MAP</view>
+    <view class="map-heading serif">把城市，摊开来看</view>
+    <view class="map-toolbar">
+      <view class="city-row">
+        <view
+          wx:for="{{cities}}"
+          wx:key="*this"
+          class="city-chip {{activeCity === item ? 'city-chip--active' : ''}}"
+          data-city="{{item}}"
+          bindtap="onCityTap"
+          hover-class="chip-hover"
+          hover-stay-time="60"
+        >{{item}}</view>
+      </view>
+      <view class="map-legend">
+        <view class="legend-item">
+          <view class="legend-dot legend-dot--on"></view>
+          <text>已打卡</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-dot legend-dot--off"></view>
+          <text>未打卡</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="map-frame">
+    <map
+      id="walkMap"
+      class="walk-map"
+      latitude="{{mapLatitude}}"
+      longitude="{{mapLongitude}}"
+      scale="{{mapScale}}"
+      markers="{{markers}}"
+      show-location="{{false}}"
+      show-compass="{{false}}"
+      enable-rotate="{{false}}"
+      enable-overlooking="{{false}}"
+      bindmarkertap="onMarkerTap"
+    ></map>
+  </view>
+
+  <view class="map-bottom">
+    <view wx:if="{{selectedSpot}}" class="map-card">
+      <image class="map-card-cover" src="{{selectedSpot.cover}}" mode="aspectFill" />
+      <view class="map-card-body">
+        <view class="map-card-meta">
+          <text>{{selectedSpot.city}} · {{selectedSpot.district}}</text>
+          <text class="meta-sep">/</text>
+          <text>{{selectedSpot.category}}</text>
+        </view>
+        <view class="map-card-name serif">{{selectedSpot.name}}</view>
+        <view class="map-card-summary">{{selectedSpot.summary}}</view>
+        <view class="map-card-foot">
+          <view class="map-status {{selectedSpot.checked ? 'map-status--on' : ''}}">
+            <view class="map-status-dot"></view>
+            <text>{{selectedSpot.checked ? '已打卡' : '等待第一枚印章'}}</text>
+          </view>
+          <view class="map-go" bindtap="onViewDetail" hover-class="btn-hover">
+            <text>查看详情</text>
+            <text class="map-go-arrow">→</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="map-empty">点一下地图上的图钉，看看这是哪里。</view>
+  </view>
+</view>

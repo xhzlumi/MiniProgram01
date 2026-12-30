@@ -1,10 +1,129 @@
-/**app.wxss**/
-.container {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 200rpx 0;
+/** 城市漫步 · 打卡地图 —— 全局纸感底色与通用排版 **/
+page {
+  background: #F6F1E7;
+  color: #2B2A26;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  font-size: 28rpx;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, image, scroll-view {
   box-sizing: border-box;
-} 
+}
+
+.page {
+  min-height: 100vh;
+  padding: 0 32rpx 96rpx;
+  background: linear-gradient(180deg, #F6F1E7 0%, #F4EDDF 62%, #F6F1E7 100%);
+}
+
+.serif {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+}
+
+.eyebrow {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20rpx;
+  line-height: 1.4;
+  letter-spacing: 5rpx;
+  color: #9C896C;
+  text-transform: uppercase;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 54rpx 0 24rpx;
+}
+
+.section-title {
+  margin-top: 8rpx;
+  font-size: 40rpx;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.section-link {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0 12rpx 24rpx;
+  font-size: 24rpx;
+  color: #52645E;
+  letter-spacing: 1rpx;
+}
+
+.section-link-arrow {
+  margin-left: 8rpx;
+  color: #C8603F;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.section-count {
+  padding-bottom: 6rpx;
+  font-size: 24rpx;
+  color: #8D8A7C;
+}
+
+.empty-card {
+  margin-top: 24rpx;
+  padding: 72rpx 44rpx 64rpx;
+  border-radius: 32rpx;
+  background: #FFFDF8;
+  text-align: center;
+  box-shadow: 0 16rpx 40rpx rgba(34, 59, 52, 0.06);
+}
+
+.empty-mark {
+  width: 112rpx;
+  height: 112rpx;
+  margin: 0 auto 28rpx;
+  border: 2rpx dashed #D9CDB7;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #C8603F;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 52rpx;
+  line-height: 1;
+}
+
+.empty-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.empty-sub {
+  margin-top: 14rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #8D8A7C;
+}
+
+.empty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 84rpx;
+  margin-top: 32rpx;
+  padding: 0 48rpx;
+  border-radius: 999rpx;
+  background: #223B34;
+  color: #FFFDF8;
+  font-size: 27rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.btn-hover {
+  opacity: 0.86;
+  transform: scale(0.985);
+}

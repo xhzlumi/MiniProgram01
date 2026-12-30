@@ -1,27 +1,99 @@
-<!--index.wxml-->
-<scroll-view class="scrollarea" scroll-y type="list">
-  <view class="container">
-    <view class="userinfo">
-      <block wx:if="{{canIUseNicknameComp && !hasUserInfo}}">
-        <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
-          <image class="avatar" src="{{userInfo.avatarUrl}}"></image>
-        </button>
-        <view class="nickname-wrapper">
-          <text class="nickname-label">昵称</text>
-          <input type="nickname" class="nickname-input" placeholder="请输入昵称" bind:change="onInputChange" />
-        </view>
-      </block>
-      <block wx:elif="{{!hasUserInfo}}">
-        <button wx:if="{{canIUseGetUserProfile}}" bindtap="getUserProfile"> 获取头像昵称 </button>
-        <view wx:else> 请使用2.10.4及以上版本基础库 </view>
-      </block>
-      <block wx:else>
-        <image bindtap="bindViewTap" class="userinfo-avatar" src="{{userInfo.avatarUrl}}" mode="cover"></image>
-        <text class="userinfo-nickname">{{userInfo.nickName}}</text>
-      </block>
+<view class="page home-page">
+  <view class="home-hero">
+    <view class="hero-copy">
+      <view class="eyebrow">CITYWALK PASSPORT</view>
+      <view class="hero-title">
+        <text class="serif">城市</text>
+        <text class="serif hero-title-accent">漫步</text>
+      </view>
+      <view class="hero-sub">把走过的街巷，盖成一本小护照。</view>
     </view>
-    <view class="usermotto">
-      <text class="user-motto">{{motto}}</text>
+    <view class="hero-seal">
+      <view class="hero-seal-ring"></view>
+      <text class="hero-seal-top">TAKE A</text>
+      <text class="hero-seal-mid serif">漫</text>
+      <text class="hero-seal-bottom">CITYWALK</text>
     </view>
   </view>
-</scroll-view>
+
+  <view class="passport-card">
+    <view class="passport-orbit passport-orbit-a"></view>
+    <view class="passport-orbit passport-orbit-b"></view>
+    <view class="passport-dot"></view>
+    <view class="passport-inner">
+      <view class="passport-top">
+        <view class="passport-label">我的漫步护照</view>
+        <view class="passport-code">NO. {{stats.visitedSpotCount}} — {{stats.totalSpotCount}}</view>
+      </view>
+      <view class="passport-stats">
+        <view class="passport-stat">
+          <view class="passport-num">
+            <text>{{stats.visitedSpotCount}}</text>
+            <text class="passport-num-total">/{{stats.totalSpotCount}}</text>
+          </view>
+          <view class="passport-stat-label">已点亮地点</view>
+        </view>
+        <view class="passport-divider"></view>
+        <view class="passport-stat">
+          <view class="passport-num">
+            <text>{{stats.visitedCityCount}}</text>
+            <text class="passport-num-total">/{{stats.totalCityCount}}</text>
+          </view>
+          <view class="passport-stat-label">走过城市</view>
+        </view>
+        <view class="passport-divider"></view>
+        <view class="passport-stat">
+          <view class="passport-num">
+            <text>{{stats.currentStreak}}</text>
+            <text class="passport-unit">天</text>
+          </view>
+          <view class="passport-stat-label">连续打卡</view>
+        </view>
+      </view>
+      <view class="passport-progress">
+        <view class="progress-track">
+          <view class="progress-fill" style="{{progressStyle}}"></view>
+        </view>
+        <view class="progress-caption">已点亮 {{stats.totalSpotPercent}}% 的漫步地图</view>
+      </view>
+      <view class="passport-actions">
+        <view class="passport-btn passport-btn--primary" bindtap="onStartWalk" hover-class="btn-hover">
+          <text>开始漫步</text>
+          <text class="passport-btn-arrow">→</text>
+        </view>
+        <view class="passport-btn passport-btn--ghost" bindtap="onOpenMap" hover-class="btn-hover">
+          <view class="ghost-dot"></view>
+          <text>打开地图</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view>
+      <view class="eyebrow">CURATED FOR YOU</view>
+      <view class="section-title serif">为你推荐</view>
+    </view>
+    <view class="section-link" bindtap="onViewAll" hover-class="btn-hover">
+      <text>查看全部</text>
+      <text class="section-link-arrow">→</text>
+    </view>
+  </view>
+
+  <view class="home-list">
+    <spot-card
+      wx:for="{{recommended}}"
+      wx:key="id"
+      spot="{{item}}"
+      checked="{{item.checked}}"
+      favorite="{{item.favorite}}"
+      delay="{{item.delay}}"
+      bind:select="onSelectSpot"
+    />
+  </view>
+
+  <view class="local-note">
+    <view class="local-note-dot"></view>
+    <text>足迹只保存在本机，换设备不会同步</text>
+  </view>
+</view>

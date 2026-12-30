@@ -1,0 +1,177 @@
+<view class="page mine-page">
+  <view class="mine-head">
+    <view class="mine-head-copy">
+      <view class="eyebrow">MY FOOTPRINTS</view>
+      <view class="mine-title serif">我的足迹</view>
+      <view class="mine-sub">每一步，都算数。</view>
+    </view>
+    <view class="mine-seal">
+      <view class="mine-seal-ring"></view>
+      <text class="mine-seal-text">WALK</text>
+      <text class="mine-seal-small">本地足迹</text>
+    </view>
+  </view>
+
+  <view class="stats-grid">
+    <view class="stat-card stat-card--hero">
+      <view class="stat-label">已打卡地点</view>
+      <view class="stat-value">
+        <text>{{stats.visitedSpotCount}}</text>
+        <text class="stat-total">/ {{stats.totalSpotCount}}</text>
+      </view>
+      <view class="stat-foot">已点亮 {{stats.totalSpotPercent}}% 的漫步地图</view>
+      <view class="mini-progress">
+        <view class="mini-progress-fill" style="{{progressStyle}}"></view>
+      </view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-label">走过城市</view>
+      <view class="stat-value">
+        <text>{{stats.visitedCityCount}}</text>
+        <text class="stat-total">/ {{stats.totalCityCount}}</text>
+      </view>
+      <view class="stat-foot">下一座城，慢慢解锁</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-label">连续打卡</view>
+      <view class="stat-value">
+        <text>{{stats.currentStreak}}</text>
+        <text class="stat-unit">天</text>
+      </view>
+      <view class="stat-foot">今天也走一走吧</view>
+    </view>
+    <view class="stat-card stat-card--gold">
+      <view class="stat-label">收藏地点</view>
+      <view class="stat-value">
+        <text>{{stats.favoriteCount}}</text>
+        <text class="stat-unit">个</text>
+      </view>
+      <view class="stat-foot">想再去的地方</view>
+    </view>
+  </view>
+
+  <view class="total-checkins">
+    <view class="total-line"></view>
+    <text class="total-text">累计打卡 {{stats.totalCheckinCount}} 次</text>
+    <view class="total-line"></view>
+  </view>
+
+  <view class="calendar-card">
+    <view class="card-head">
+      <view>
+        <view class="eyebrow">CHECK-IN CALENDAR</view>
+        <view class="card-title serif">打卡日历</view>
+      </view>
+      <view class="month-nav">
+        <view class="month-btn" bindtap="onPrevMonth" hover-class="month-hover">‹</view>
+        <view class="month-title">{{monthTitle}}</view>
+        <view class="month-btn" bindtap="onNextMonth" hover-class="month-hover">›</view>
+      </view>
+    </view>
+    <view wx:if="{{!isCurrentMonth}}" class="month-tools">
+      <view class="back-this-month" bindtap="onBackToThisMonth" hover-class="btn-hover">回到本月</view>
+    </view>
+    <view class="week-row">
+      <view class="week-cell" wx:for="{{weekLabels}}" wx:key="*this">{{item}}</view>
+    </view>
+    <view class="days-grid">
+      <view class="day-empty" wx:for="{{blanks}}" wx:key="*this"></view>
+      <view class="day-cell" wx:for="{{cells}}" wx:key="dateKey">
+        <view
+          class="day-circle {{item.checked ? 'day-circle--checked' : ''}} {{item.isToday ? 'day-circle--today' : ''}} {{item.isSelected ? 'day-circle--selected' : ''}}"
+          data-date="{{item.dateKey}}"
+          bindtap="onSelectDay"
+          hover-class="day-hover"
+        >
+          <text>{{item.day}}</text>
+          <view wx:if="{{item.checked && item.isSelected}}" class="day-selected-dot"></view>
+        </view>
+      </view>
+    </view>
+    <view class="day-detail">
+      <view class="day-detail-head">
+        <text class="day-detail-title serif">{{dayTitle}}</text>
+        <text class="day-detail-hint" wx:if="{{selectedDate}}">{{dayRecords.length ? '这一天的足迹' : '空白的一天'}}</text>
+      </view>
+      <view wx:if="{{selectedDate && dayRecords.length}}" class="day-records">
+        <view class="day-record" wx:for="{{dayRecords}}" wx:key="ts" data-id="{{item.spotId}}" bindtap="onRecordTap" hover-class="row-hover">
+          <text class="day-record-time">{{item.timeText}}</text>
+          <text class="day-record-name">{{item.spotName}}</text>
+          <text class="day-record-arrow">›</text>
+        </view>
+      </view>
+      <view wx:elif="{{selectedDate}}" class="day-empty-text">这一天没有留下足迹</view>
+      <view wx:else class="day-empty-text">点选日期查看当天打卡</view>
+    </view>
+  </view>
+
+  <view class="section-head mine-section-head">
+    <view>
+      <view class="eyebrow">RECENT WALKS</view>
+      <view class="section-title serif">最近打卡</view>
+    </view>
+    <view class="section-count" wx:if="{{recentRecords.length}}">最近 {{recentRecords.length}} 次到访</view>
+  </view>
+
+  <view wx:if="{{recentRecords.length}}" class="recent-card">
+    <view
+      class="recent-row"
+      wx:for="{{recentRecords}}"
+      wx:key="ts"
+      data-id="{{item.spotId}}"
+      bindtap="onRecordTap"
+      hover-class="row-hover"
+    >
+      <view class="recent-date">
+        <view class="recent-day serif">{{item.dayText}}</view>
+        <view class="recent-month">{{item.monthText}}</view>
+      </view>
+      <view class="recent-info">
+        <view class="recent-name serif">{{item.spotName}}</view>
+        <view class="recent-meta">{{item.timeText}} · {{item.city}} · {{item.category}}</view>
+      </view>
+      <view class="row-arrow">›</view>
+    </view>
+  </view>
+  <view wx:else class="empty-card mine-empty">
+    <view class="empty-mark serif">印</view>
+    <view class="empty-title serif">还没有打卡记录</view>
+    <view class="empty-sub">挑一个地点开始漫步吧，第一枚印章在等你。</view>
+    <view class="empty-btn" bindtap="onGoSpots" hover-class="btn-hover">去选地点</view>
+  </view>
+
+  <view class="section-head mine-section-head">
+    <view>
+      <view class="eyebrow">SAVED PLACES</view>
+      <view class="section-title serif">我的收藏</view>
+    </view>
+    <view class="section-count" wx:if="{{favoriteCards.length}}">{{favoriteCards.length}} 个</view>
+  </view>
+
+  <view wx:if="{{favoriteCards.length}}" class="favorites-card">
+    <view
+      class="favorite-row"
+      wx:for="{{favoriteCards}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onSelectSpot"
+      hover-class="row-hover"
+    >
+      <image class="favorite-thumb" src="{{item.cover}}" mode="aspectFill" lazy-load="{{true}}" />
+      <view class="favorite-info">
+        <view class="favorite-name serif">{{item.name}}</view>
+        <view class="favorite-meta">
+          <text>{{item.city}} · {{item.category}}</text>
+          <text wx:if="{{item.checked}}" class="favorite-checked">已打卡</text>
+        </view>
+      </view>
+      <view class="row-arrow">›</view>
+    </view>
+  </view>
+  <view wx:else class="favorite-empty">还没有收藏，在详情页点亮心形就能在这里看到。</view>
+
+  <view class="reset-zone">
+    <view class="reset-btn" bindtap="onResetData" hover-class="row-hover">清空本机足迹</view>
+    <view class="reset-note">足迹只保存在本机，换设备不会同步</view>
+  </view>
+</view>
