@@ -23,12 +23,22 @@ export interface Spot {
   hot?: boolean
 }
 
-/** 一次打卡：本地自然日 + 毫秒时间戳 */
+/**
+ * 打卡手账心情（成员 B · F5）：保存在打卡记录的 mood 字段中；
+ * 只允许下列固定取值，旧记录没有该字段时按“未记录心情”处理。
+ */
+export type CheckinMood = '平静' | '开心' | '期待' | '怀念' | '满足'
+
+/** 一次打卡：本地自然日 + 毫秒时间戳；F5 起可选附带手账备注与心情（旧数据兼容） */
 export interface CheckinRecord {
   /** 本地时区 YYYY-MM-DD */
   date: string
   /** 13 位毫秒时间戳 */
   ts: number
+  /** 手账备注（可选，最多 80 字；旧记录没有该字段） */
+  note?: string
+  /** 手账心情（可选，取值见 CheckinMood；旧记录没有该字段） */
+  mood?: CheckinMood
 }
 
 /** 地点 id -> 打卡记录数组（同一地点不同日期多条） */
@@ -127,6 +137,10 @@ export interface CheckinItemVM {
   dayText: string
   monthText: string
   ts: number
+  /** 手账备注（没有记录时为空字符串，便于 WXML 直接判断） */
+  note: string
+  /** 手账心情（没有记录时为空字符串） */
+  mood: string
 }
 
 /** 地图坐标点 */

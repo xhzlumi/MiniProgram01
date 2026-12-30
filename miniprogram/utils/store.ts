@@ -1,4 +1,4 @@
-import { CheckinRecord, Checkins, LastRegion } from '../types/citywalk'
+import { CheckinMood, CheckinRecord, Checkins, LastRegion } from '../types/citywalk'
 import { toDateKey } from './date'
 
 /** 本地存储 key：带版本号，后续数据结构升级时可平滑迁移 */
@@ -8,6 +8,29 @@ export const CHECKINS_KEY = 'citywalk:checkins:v1'
 export const LAST_REGION_KEY = 'citywalk:lastRegion:v1'
 
 const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/
+
+/** 打卡手账可选心情（F5）：顺序即详情页心情胶囊的展示顺序 */
+export const CHECKIN_MOOD_OPTIONS: CheckinMood[] = ['平静', '开心', '期待', '怀念', '满足']
+
+/** 打卡手账备注的最大长度（F5）：界面 maxlength 与本文件保存/加载时的截断共用同一常量 */
+export const CHECKIN_NOTE_MAX_LENGTH = 80
+
+/** 打卡手账的编辑入参（F5）：note 为空表示不保留备注，mood 为空字符串表示不设置心情 */
+export interface CheckinMemoInput {
+  /** 手账备注，保存前会去除首尾空白并截断到 80 字 */
+  note: string
+  /** 手账心情；空字符串表示清除心情 */
+  mood: CheckinMood | ''
+}
+
+/**
+ * 判断任意值是否为合法的打卡心情（F5）。
+ * @param value 待校验的值（可能来自本地存储）
+ * @returns 是 CHECKIN_MOOD_OPTIONS 中的取值时返回 true
+ */
+export function isCheckinMood(value: unknown): value is CheckinMood {
+  return typeof value === 'string' && CHECKIN_MOOD_OPTIONS.indexOf(value as CheckinMood) >= 0
+}
 
 /** 读取收藏：异常/脏数据回退为 []，去重，只保留非空字符串 */
 export function loadFavorites(): string[] {
@@ -28,7 +51,11 @@ export function loadFavorites(): string[] {
   }
 }
 
-/** 读取打卡：校验每个字段，失败回退为 {}；加载时同时保证同一地点同一天只保留一条 */
+/**
+ * 读取打卡：校验每个字段，失败回退为 {}；加载时同时保证同一地点同一天只保留一条。
+ * F5 兼容：旧记录没有 note / mood 时照常读取；新的 note 只保留去空白后非空且截断到 80 字的内容，
+ * mood 只保留 CHECKIN_MOOD_OPTIONS 中的合法取值，脏数据字段被忽略而不影响整条打卡记录。
+ */
 export function loadCheckins(): Checkins {
   try {
     const raw = wx.getStorageSync(CHECKINS_KEY) as unknown
@@ -59,7 +86,17 @@ export function loadCheckins(): Checkins {
         if (records.some(existing => existing.date === date)) {
           continue
         }
-        records.push({ date, ts })
+        const next: CheckinRecord = { date, ts }
+        if (typeof record.note === 'string') {
+          const note = record.note.trim().slice(0, CHECKIN_NOTE_MAX_LENGTH)
+          if (note) {
+            next.note = note
+          }
+        }
+        if (isCheckinMood(record.mood)) {
+          next.mood = record.mood
+        }
+        records.push(next)
       }
       if (records.length > 0) {
         result[spotId] = records
@@ -134,6 +171,57 @@ export function addCheckin(spotId: string, now: Date = new Date()): CheckinResul
     return saveCheckins(next) ? 'ok' : 'error'
   } catch (error) {
     return 'error'
+  }
+}
+
+/**
+ * 保存某地点某一天打卡记录的手账备注与心情（F5）。
+ * 只更新 dateKey 对应的那条记录，其余日期与其余字段（date、ts）保持不变；
+ * note 去除首尾空白并截断到 80 字，空字符串表示清除备注；mood 为空字符串表示清除心情。
+ * @param spotId 地点 id
+ * @param dateKey 打卡记录的自然日（本地 YYYY-MM-DD，通常为今天）
+ * @param memo 完整的手账内容（note 与 mood 都会被写入，用于覆盖/清除旧值）
+ * @returns true 表示写入成功；地点/日期不存在、心情不合法、入参不合法或写入异常时返回 false 且不改动存储
+ */
+export function saveCheckinMemo(spotId: string, dateKey: string, memo: CheckinMemoInput): boolean {
+  try {
+    if (!spotId || typeof spotId !== 'string' || !DATE_KEY_RE.test(dateKey) || !memo) {
+      return false
+    }
+    if (typeof memo.note !== 'string') {
+      return false
+    }
+    if (memo.mood !== '' && !isCheckinMood(memo.mood)) {
+      return false
+    }
+    const checkins = loadCheckins()
+    const list = checkins[spotId]
+    if (!list || list.length === 0) {
+      return false
+    }
+    let found = false
+    const note = memo.note.trim().slice(0, CHECKIN_NOTE_MAX_LENGTH)
+    const nextList = list.map(record => {
+      if (record.date !== dateKey) {
+        return record
+      }
+      found = true
+      const next: CheckinRecord = { date: record.date, ts: record.ts }
+      if (note) {
+        next.note = note
+      }
+      if (memo.mood) {
+        next.mood = memo.mood
+      }
+      return next
+    })
+    if (!found) {
+      return false
+    }
+    const next: Checkins = { ...checkins, [spotId]: nextList }
+    return saveCheckins(next)
+  } catch (error) {
+    return false
   }
 }
 

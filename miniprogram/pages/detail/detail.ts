@@ -1,9 +1,17 @@
 import { spots } from '../../data/spots'
-import { CheckinItemVM, Spot } from '../../types/citywalk'
-import { formatStampDate, toDateKey } from '../../utils/date'
+import { CheckinItemVM, CheckinMood, Spot } from '../../types/citywalk'
+import { formatDayLabel, formatStampDate, toDateKey } from '../../utils/date'
 import { getCityById, getCityKindLabel, getProvinceById } from '../../utils/regions'
 import { buildSpotHistory } from '../../utils/stats'
-import { addCheckin, loadCheckins, loadFavorites, toggleFavorite } from '../../utils/store'
+import {
+  CHECKIN_MOOD_OPTIONS,
+  CHECKIN_NOTE_MAX_LENGTH,
+  addCheckin,
+  loadCheckins,
+  loadFavorites,
+  saveCheckinMemo,
+  toggleFavorite,
+} from '../../utils/store'
 
 /**
  * 取详情页的省/市层级文案（R11）：
@@ -44,6 +52,24 @@ Page({
     showStamp: false,
     stampDateText: '',
     checkinBusy: false,
+    /** 手账可选心情（F5，来自 store 常量，顺序固定） */
+    moodOptions: CHECKIN_MOOD_OPTIONS,
+    /** 手账备注最大长度（F5） */
+    maxNoteLength: CHECKIN_NOTE_MAX_LENGTH,
+    /** 今日日期文案（如“12月30日”），显示在手账卡右上角 */
+    todayLabel: '',
+    /** 今日手账当前选中的心情；'' 表示未选 */
+    mood: '',
+    /** 今日手账备注草稿或已保存内容 */
+    note: '',
+    /** 备注当前字数（用于 x/80 计数） */
+    noteLength: 0,
+    /** 备注/心情是否有尚未保存的修改；为 true 时 refresh 不覆盖草稿 */
+    memoDirty: false,
+    /** 今日打卡记录是否已经保存过手账内容（用于判断“清空后保存”是否有效） */
+    memoSaved: false,
+    /** 手账保存中，防止连续点击 */
+    memoSaving: false,
   },
 
   /** 读取地点 id（含 URI 解码兜底）并刷新详情；id 来自路径参数 ?id= */
@@ -87,7 +113,11 @@ Page({
     }
   },
 
-  /** 以本地存储为准刷新详情页的所有状态 */
+  /**
+   * 以本地存储为准刷新详情页的所有状态（F5 起含今日手账）。
+   * 若用户正在编辑手账（memoDirty 为 true）且今天仍有打卡记录，则保留当前草稿，
+   * 避免收藏/打卡等刷新覆盖未保存的备注与心情。
+   */
   refresh(updateTitle: boolean = false) {
     const spot = spots.find(item => item.id === this.spotId) || null
     if (!spot) {
@@ -107,6 +137,13 @@ Page({
         history: [],
         showStamp: false,
         checkinBusy: false,
+        todayLabel: '',
+        mood: '',
+        note: '',
+        noteLength: 0,
+        memoDirty: false,
+        memoSaved: false,
+        memoSaving: false,
       })
       return
     }
@@ -118,16 +155,29 @@ Page({
     const records = checkins[spot.id] || []
     const history = buildSpotHistory(spot, checkins)
     const latest = history.length > 0 ? history[0] : null
+    const todayKey = toDateKey(new Date())
+    const todayRecord = records.find(record => record.date === todayKey) || null
+    const savedMood = todayRecord && todayRecord.mood ? todayRecord.mood : ''
+    const savedNote = todayRecord && todayRecord.note ? todayRecord.note : ''
+    const keepDraft = this.data.memoDirty && !!todayRecord
+    const nextMood = keepDraft ? this.data.mood : savedMood
+    const nextNote = keepDraft ? this.data.note : savedNote
     this.setData({
       spot,
       notFound: false,
       regionPath: buildRegionPath(spot),
       checked: records.length > 0,
-      checkedToday: records.some(record => record.date === toDateKey(new Date())),
+      checkedToday: !!todayRecord,
       favorite: favorites.indexOf(spot.id) >= 0,
       visitCount: records.length,
       lastVisitText: latest ? latest.dateTimeText : '',
       history,
+      todayLabel: formatDayLabel(todayKey),
+      mood: nextMood,
+      note: nextNote,
+      noteLength: nextNote.length,
+      memoDirty: keepDraft,
+      memoSaved: !!(todayRecord && (savedMood || savedNote)),
     })
   },
 
@@ -187,6 +237,72 @@ Page({
       this.setData({ showStamp: false })
       this.stampTimer = 0
     }, 1600)
+  },
+
+  /**
+   * 点击手账心情胶囊（F5）：未打卡时忽略；再次点击已选中的心情可取消选择。
+   * 修改先留在页面草稿中，点击“保存手账”后才写入本地存储。
+   * @param e 小程序点击事件，dataset.mood 为 CheckinMood 取值
+   */
+  onMoodTap(e: WechatMiniprogram.TouchEvent) {
+    if (!this.data.checkedToday) {
+      return
+    }
+    const raw = e && e.currentTarget && e.currentTarget.dataset ? e.currentTarget.dataset.mood : ''
+    const value = typeof raw === 'string' && CHECKIN_MOOD_OPTIONS.indexOf(raw as CheckinMood) >= 0 ? raw : ''
+    if (!value) {
+      return
+    }
+    this.setData({
+      mood: this.data.mood === value ? '' : value,
+      memoDirty: true,
+    })
+  },
+
+  /**
+   * 输入手账备注（F5）：只更新草稿与字数计数，最多保留 80 字；
+   * 未打卡时忽略输入（编辑区此时也不可编辑）。
+   * @param e 小程序输入事件，detail.value 为当前文本
+   */
+  onNoteInput(e: WechatMiniprogram.Input) {
+    if (!this.data.checkedToday) {
+      return
+    }
+    const raw = e && e.detail && typeof e.detail.value === 'string' ? e.detail.value : ''
+    const note = raw.slice(0, CHECKIN_NOTE_MAX_LENGTH)
+    this.setData({
+      note,
+      noteLength: note.length,
+      memoDirty: true,
+    })
+  },
+
+  /**
+   * 保存今日手账（F5）：把当前心情与备注写入今天那条打卡记录（不新增打卡、不影响统计）。
+   * - 未打卡、未在编辑或保存中时忽略；
+   * - 没有内容且此前也没保存过手账时提示先填写；
+   * - 写入失败保留草稿并提示重试；成功提示“手账已保存”并刷新历史与最近打卡。
+   */
+  onSaveMemo() {
+    if (!this.data.spot || !this.data.checkedToday || this.data.memoSaving) {
+      return
+    }
+    const note = this.data.note.trim()
+    const mood = this.data.mood as CheckinMood | ''
+    if (!note && !mood && !this.data.memoSaved) {
+      wx.showToast({ title: '写下一句心情或备注再保存吧', icon: 'none' })
+      return
+    }
+    this.setData({ memoSaving: true })
+    const ok = saveCheckinMemo(this.spotId, toDateKey(new Date()), { note, mood })
+    if (!ok) {
+      this.setData({ memoSaving: false })
+      wx.showToast({ title: '保存失败，请再试一次', icon: 'none' })
+      return
+    }
+    this.setData({ memoDirty: false, memoSaving: false })
+    wx.showToast({ title: '手账已保存', icon: 'none', duration: 1200 })
+    this.refresh(false)
   },
 
   /** 从详情页查看地图：沿用 globalData.mapFocusSpotId 协议并切到地图 tab */

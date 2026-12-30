@@ -613,6 +613,188 @@
   letter-spacing: 2rpx;
 }
 
+.history-mood {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #C8603F;
+  letter-spacing: 1rpx;
+}
+
+.history-note {
+  margin-top: 6rpx;
+  font-size: 25rpx;
+  line-height: 1.65;
+  color: #52645E;
+  letter-spacing: 1rpx;
+  word-break: break-all;
+}
+
+.journal-card {
+  margin: 32rpx 0 24rpx;
+  padding: 28rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 28rpx;
+  background: #FFFDF8;
+  box-shadow: 0 10rpx 24rpx rgba(34, 59, 52, 0.05);
+}
+
+.journal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.journal-title {
+  margin-top: 6rpx;
+  font-size: 34rpx;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 2rpx;
+}
+
+.journal-date {
+  margin-top: 6rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #8D8A7C;
+  letter-spacing: 2rpx;
+}
+
+.journal-label {
+  margin-top: 26rpx;
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: #52645E;
+  letter-spacing: 2rpx;
+}
+
+.journal-label--note {
+  margin-top: 24rpx;
+}
+
+.mood-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 12rpx -10rpx 0;
+}
+
+.mood-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80rpx;
+  margin: 8rpx 10rpx 0;
+  padding: 0 30rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 999rpx;
+  background: #F6F1E7;
+  font-size: 25rpx;
+  line-height: 1;
+  color: #52645E;
+  letter-spacing: 2rpx;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.mood-chip--on {
+  border-color: #223B34;
+  background: #223B34;
+  color: #FFFDF8;
+  font-weight: 600;
+}
+
+.chip-hover {
+  opacity: 0.82;
+}
+
+.note-box {
+  margin-top: 12rpx;
+  padding: 20rpx 22rpx 14rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 22rpx;
+  background: #FFFDF8;
+}
+
+.note-input {
+  width: 100%;
+  min-height: 96rpx;
+  font-size: 26rpx;
+  line-height: 1.65;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.note-placeholder {
+  color: #A9A391;
+  font-size: 25rpx;
+  line-height: 1.65;
+}
+
+.note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10rpx;
+  padding-top: 10rpx;
+  border-top: 2rpx solid #F0E8DA;
+}
+
+.note-hint {
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #A9A391;
+  letter-spacing: 1rpx;
+}
+
+.note-count {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+}
+
+.journal-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  margin-top: 24rpx;
+  border-radius: 999rpx;
+  background: #C8603F;
+  color: #FFFDF8;
+  font-size: 27rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 4rpx;
+  box-shadow: 0 10rpx 22rpx rgba(200, 96, 63, 0.2);
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.journal-save--busy {
+  opacity: 0.65;
+}
+
+.btn-hover {
+  opacity: 0.86;
+  transform: scale(0.985);
+}
+
+.journal-locked {
+  margin-top: 22rpx;
+  padding: 24rpx;
+  border: 2rpx dashed #D9CDB7;
+  border-radius: 22rpx;
+  background: #F6F1E7;
+  font-size: 24rpx;
+  line-height: 1.65;
+  color: #8D8A7C;
+  text-align: center;
+  letter-spacing: 1rpx;
+}
+
 @keyframes heartPop {
   0% {
     transform: scale(1);

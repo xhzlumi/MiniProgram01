@@ -631,6 +631,33 @@
   letter-spacing: 1rpx;
 }
 
+.recent-memo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: 8rpx;
+  padding-top: 8rpx;
+  border-top: 2rpx dashed #EDE4D4;
+  font-size: 23rpx;
+  line-height: 1.55;
+  letter-spacing: 1rpx;
+}
+
+.recent-mood {
+  color: #C8603F;
+  flex-shrink: 0;
+}
+
+.recent-sep {
+  margin: 0 8rpx;
+  color: #C9BBA2;
+}
+
+.recent-note {
+  color: #52645E;
+  word-break: break-all;
+}
+
 .row-arrow {
   margin-left: 12rpx;
   font-family: Georgia, "Times New Roman", serif;

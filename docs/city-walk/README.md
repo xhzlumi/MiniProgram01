@@ -118,5 +118,8 @@
 | [21-home-r5-batch4.png](./screenshots/21-home-r5-batch4.png) | R5 第四批编译后首页实测：已点亮 1/186、走过城市 1/60、全国漫步“去 60 座城市”、护照编号 NO. 1–186 |
 | [22-mine-r5-batch4.png](./screenshots/22-mine-r5-batch4.png) | 第四批后“我的”页实测：1/186 地点、1/60 城市、1/34 省份与“漫步长图 / 护照集章”入口 |
 | [23-passport-r5-batch4.png](./screenshots/23-passport-r5-batch4.png) | 第四批后护照集章页实测：1/186 / 1/60 / 1/34、成就 1/6、集章册“点亮 1/186”、成都卡“四川 · 0/6” |
+| [24-detail-journal-edit.png](./screenshots/24-detail-journal-edit.png) | S6-A（F5）实测：外滩详情“今日手账”编辑态——选中“开心”、备注“江风很舒服”、计数 5/80 |
+| [25-detail-journal-saved.png](./screenshots/25-detail-journal-saved.png) | 点击“保存手账”后的实测：toast“手账已保存”，“我的到访”出现“心情 · 开心”与备注 |
+| [26-detail-journal-reopened.png](./screenshots/26-detail-journal-reopened.png) | 退出重进外滩详情后的实测：手账从本地存储恢复（“开心”选中、备注/5/80、历史保留） |
 
 未验证项（如实记录）：尚未做真机预览；非法地点 id 页面通过代码审查但未在模拟器手动触发；连续天数跨天分支通过代码/用例审查而非真实隔天设备测试。答辩前建议在真机上完整走一遍主流程。

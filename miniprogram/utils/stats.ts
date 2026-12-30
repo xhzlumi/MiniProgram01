@@ -383,7 +383,7 @@ export function pickContinueRecommendations(
   return picked
 }
 
-/** 把一条打卡记录转成时间线视图模型（日期、时间、日/月文本） */
+/** 把一条打卡记录转成时间线视图模型（日期、时间、日/月文本；F5 起附带手账备注与心情，旧记录为空字符串） */
 function toItem(spot: Spot, record: CheckinRecord): CheckinItemVM {
   const date = new Date(record.ts)
   return {
@@ -397,6 +397,8 @@ function toItem(spot: Spot, record: CheckinRecord): CheckinItemVM {
     dayText: pad2(date.getDate()),
     monthText: `${pad2(date.getMonth() + 1)}月`,
     ts: record.ts,
+    note: record.note || '',
+    mood: record.mood || '',
   }
 }
 

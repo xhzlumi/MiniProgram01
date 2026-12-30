@@ -71,10 +71,54 @@
             <text class="history-dot-sep">·</text>
             <text>{{item.city}} · {{item.category}}</text>
           </view>
+          <view wx:if="{{item.mood}}" class="history-mood">心情 · {{item.mood}}</view>
+          <view wx:if="{{item.note}}" class="history-note">{{item.note}}</view>
         </view>
       </view>
     </view>
     <view wx:else class="history-empty">还没有在这里留下脚印，今天就从第一枚印章开始吧。</view>
+
+    <view class="journal-card">
+      <view class="journal-head">
+        <view>
+          <view class="eyebrow">TODAY'S JOURNAL</view>
+          <view class="journal-title serif">今日手账</view>
+        </view>
+        <view wx:if="{{todayLabel}}" class="journal-date">{{todayLabel}}</view>
+      </view>
+      <view wx:if="{{checkedToday}}">
+        <view class="journal-label">今天的心情</view>
+        <view class="mood-row">
+          <view
+            class="mood-chip {{mood === item ? 'mood-chip--on' : ''}}"
+            wx:for="{{moodOptions}}"
+            wx:key="*this"
+            data-mood="{{item}}"
+            bindtap="onMoodTap"
+            hover-class="chip-hover"
+          >{{item}}</view>
+        </view>
+        <view class="journal-label journal-label--note">写一句话</view>
+        <view class="note-box">
+          <textarea
+            class="note-input"
+            value="{{note}}"
+            maxlength="{{maxNoteLength}}"
+            placeholder="这一刻的风景、气味或心情…"
+            placeholder-class="note-placeholder"
+            auto-height
+            disable-default-padding
+            bindinput="onNoteInput"
+          />
+          <view class="note-foot">
+            <text class="note-hint">留给以后的自己</text>
+            <text class="note-count">{{noteLength}}/{{maxNoteLength}}</text>
+          </view>
+        </view>
+        <view class="journal-save {{memoSaving ? 'journal-save--busy' : ''}}" bindtap="onSaveMemo" hover-class="btn-hover">{{memoSaving ? '保存中…' : '保存手账'}}</view>
+      </view>
+      <view wx:else class="journal-locked">今天在这里打卡后，就能写下一条手账备注与心情。</view>
+    </view>
   </view>
 
   <view class="detail-bar">
