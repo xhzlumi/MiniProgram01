@@ -108,5 +108,9 @@
 | [11-regions-page.png](./screenshots/11-regions-page.png) | “全国漫步”区域选择页：热门城市、大区标签、省份网格（带地点数角标）与城市 chips（默认浙江 / 杭州） |
 | [12-home-continue.png](./screenshots/12-home-continue.png) | S5-A 首页推荐 2.0：上次地区为杭州时显示“KEEP WANDERING / 继续漫步 / 上次停在杭州 · 收藏与热门优先” |
 | [13-list-filters-favorite.png](./screenshots/13-list-filters-favorite.png) | 地点列表：浙江/杭州范围条、搜索框、状态/热门/类型筛选与卡片右上角可点击的收藏心形开关 |
+| [14-mine-features.png](./screenshots/14-mine-features.png) | S5-B 模拟器实测：“我的”页显示 1/96 地点、1/30 城市、1/34 省份与“漫步长图 / 护照集章”两个入口 |
+| [15-poster-page.png](./screenshots/15-poster-page.png) | 漫步长图：Canvas 实绘海报（标题、1/96 / 1/30 / 1/34、外滩印章、页脚日期）与保存/分享按钮 |
+| [16-poster-share-preview.png](./screenshots/16-poster-share-preview.png) | 点击“分享给好友”后的微信分享预览：标题带“点亮 1 个地点，走过 1 座城市”与海报缩略图 |
+| [17-passport-page.png](./screenshots/17-passport-page.png) | 护照集章页：深绿摘要、成就徽章 1/6、集章册标题与成都卡（实测截图；徽章说明文字的缩短小修在其后） |
 
 未验证项（如实记录）：尚未做真机预览；非法地点 id 页面通过代码审查但未在模拟器手动触发；连续天数跨天分支通过代码/用例审查而非真实隔天设备测试。答辩前建议在真机上完整走一遍主流程。

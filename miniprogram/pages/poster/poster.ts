@@ -412,7 +412,10 @@ Page({
         if (!ctx) {
           return
         }
-        const dpr = wx.getSystemInfoSync().pixelRatio || 2
+        // 基础库 3.x 推荐 getWindowInfo；旧基础库没有时回退到 getSystemInfoSync
+        const wxAny = wx as any
+        const windowInfo = typeof wxAny.getWindowInfo === 'function' ? wxAny.getWindowInfo() : wx.getSystemInfoSync()
+        const dpr = windowInfo && windowInfo.pixelRatio ? windowInfo.pixelRatio : 2
         canvas.width = Math.round(target.width * dpr)
         canvas.height = Math.round(target.height * dpr)
         const scaleX = target.width / 750
