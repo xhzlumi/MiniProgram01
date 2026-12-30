@@ -1,0 +1,106 @@
+<view class="wishlist-page">
+  <view class="wishlist-head">
+    <view class="eyebrow">WISH LIST</view>
+    <view class="wishlist-title serif">想去清单</view>
+    <view class="wishlist-sub">把收藏按城市收好，顺手串一条半日路线。</view>
+    <view wx:if="{{totalCount}}" class="wishlist-stats">
+      <view class="wishlist-stat">
+        <text class="wishlist-stat-num serif">{{totalCount}}</text>
+        <text class="wishlist-stat-label">个想去</text>
+      </view>
+      <view class="wishlist-stat-sep"></view>
+      <view class="wishlist-stat">
+        <text class="wishlist-stat-num serif">{{cityCount}}</text>
+        <text class="wishlist-stat-label">座城市</text>
+      </view>
+      <view class="wishlist-stat-sep"></view>
+      <view class="wishlist-stat">
+        <text class="wishlist-stat-num serif">{{checkedCount}}</text>
+        <text class="wishlist-stat-label">个已打卡</text>
+      </view>
+    </view>
+  </view>
+
+  <block wx:if="{{totalCount}}">
+    <view class="sort-row">
+      <view
+        class="sort-chip {{sort === 'recent' ? 'sort-chip--on' : ''}}"
+        data-sort="recent"
+        bindtap="onSortTap"
+        hover-class="chip-hover"
+      >最近收藏</view>
+      <view
+        class="sort-chip {{sort === 'city' ? 'sort-chip--on' : ''}}"
+        data-sort="city"
+        bindtap="onSortTap"
+        hover-class="chip-hover"
+      >按城市</view>
+      <view class="sort-hint">{{sort === 'recent' ? '新收藏的城市排在前面' : '按城市在目录中的顺序'}}</view>
+    </view>
+
+    <view class="city-card" wx:for="{{groups}}" wx:for-item="group" wx:key="cityId">
+      <view class="city-head">
+        <view class="city-title-row">
+          <view class="city-title serif">{{group.cityName}}</view>
+          <view wx:if="{{group.provinceName}}" class="city-province">{{group.provinceName}}</view>
+        </view>
+        <view class="city-count">想去 {{group.count}} 个<text wx:if="{{group.checkedCount}}"> · 已打卡 {{group.checkedCount}}</text></view>
+      </view>
+
+      <view class="wish-list">
+        <view
+          class="wish-row"
+          wx:for="{{group.spots}}"
+          wx:for-item="spot"
+          wx:key="id"
+          data-id="{{spot.id}}"
+          bindtap="onSpotTap"
+          hover-class="row-hover"
+        >
+          <image class="wish-thumb" src="{{spot.cover}}" mode="aspectFill" lazy-load="{{true}}" />
+          <view class="wish-info">
+            <view class="wish-name serif">{{spot.name}}</view>
+            <view class="wish-meta">{{spot.category}} · {{spot.district}}<text wx:if="{{spot.checked}}" class="wish-checked">已打卡</text></view>
+            <view class="wish-summary">{{spot.summary}}</view>
+          </view>
+          <view
+            class="wish-heart"
+            catchtap="onRemoveFavorite"
+            data-id="{{spot.id}}"
+            hover-class="round-hover"
+          >
+            <image class="wish-heart-img" src="/assets/icons/heart-filled.png" mode="aspectFit" />
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{group.route}}" class="route-box">
+        <view class="route-head">
+          <view>
+            <view class="route-eyebrow">HALF-DAY ROUTE</view>
+            <view class="route-title serif">半日路线 · {{group.route.stopCount}} 站</view>
+          </view>
+          <view class="route-total">直线约 {{group.route.totalDistanceKm}} km</view>
+        </view>
+        <view class="route-stops">
+          <view class="route-stop" wx:for="{{group.route.stops}}" wx:for-item="stop" wx:key="spotId">
+            <view class="route-num serif">{{stop.order}}</view>
+            <view class="route-stop-info">
+              <view class="route-stop-name">{{stop.name}}</view>
+              <view class="route-stop-meta">{{stop.category}} · {{stop.distanceText}}</view>
+            </view>
+          </view>
+        </view>
+        <view class="route-hint">{{group.route.hint}}</view>
+      </view>
+      <view wx:else class="route-locked">同城再收藏 1 个地点，就能串成半日路线。</view>
+    </view>
+  </block>
+
+  <view wx:else class="wish-empty">
+    <view class="wish-empty-mark serif">想</view>
+    <view class="wish-empty-title serif">还没有想去的地方</view>
+    <view class="wish-empty-sub">在列表或详情点一下心形，把想去的地点收进这里。</view>
+    <view class="wish-empty-btn" bindtap="onGoSpots" hover-class="btn-hover">去选地点</view>
+  </view>
+</view>

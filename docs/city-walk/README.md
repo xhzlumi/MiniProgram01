@@ -121,5 +121,10 @@
 | [24-detail-journal-edit.png](./screenshots/24-detail-journal-edit.png) | S6-A（F5）实测：外滩详情“今日手账”编辑态——选中“开心”、备注“江风很舒服”、计数 5/80 |
 | [25-detail-journal-saved.png](./screenshots/25-detail-journal-saved.png) | 点击“保存手账”后的实测：toast“手账已保存”，“我的到访”出现“心情 · 开心”与备注 |
 | [26-detail-journal-reopened.png](./screenshots/26-detail-journal-reopened.png) | 退出重进外滩详情后的实测：手账从本地存储恢复（“开心”选中、备注/5/80、历史保留） |
+| [27-mine-wishlist-entry.png](./screenshots/27-mine-wishlist-entry.png) | S6-B（F6）实测：“我的”页功能卡下方新增“想去清单 · 收藏按城市分组，同城收藏可串成半日路线”入口卡 |
+| [28-wishlist-empty.png](./screenshots/28-wishlist-empty.png) | 想去清单页空状态：虚线纸感卡、“想”字印章、“还没有想去的地方”与“去选地点”按钮 |
+| [29-wishlist-grouped-route.png](./screenshots/29-wishlist-grouped-route.png) | 想去清单真实收藏上海 3 个地点（武康路、豫园、外滩）：3 个想去 / 1 座城市 / 1 个已打卡，半日路线 3 站 直线约 7.1 km（外滩→豫园 1.4 km→武康路 5.7 km） |
+| [30-wishlist-city-sort.png](./screenshots/30-wishlist-city-sort.png) | 切换“按城市”后：地点按数据顺序（外滩、豫园、武康路），半日路线保持不变 |
+| [31-wishlist-after-remove.png](./screenshots/31-wishlist-after-remove.png) | 点心形移除武康路后：toast“已从想去清单移除”，汇总变为 2 个想去 / 1 座城市 / 1 个已打卡，半日路线重算为 2 站 直线约 1.4 km 并完整显示口径说明 |
 
 未验证项（如实记录）：尚未做真机预览；非法地点 id 页面通过代码审查但未在模拟器手动触发；连续天数跨天分支通过代码/用例审查而非真实隔天设备测试。答辩前建议在真机上完整走一遍主流程。

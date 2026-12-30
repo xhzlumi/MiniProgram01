@@ -83,6 +83,15 @@
     </view>
   </view>
 
+  <view class="wishlist-entry" bindtap="onGoWishlist" hover-class="btn-hover">
+    <view class="wishlist-mark serif">想</view>
+    <view class="wishlist-copy">
+      <view class="wishlist-title serif">想去清单</view>
+      <view class="wishlist-sub">收藏按城市分组，同城收藏可串成半日路线</view>
+    </view>
+    <view class="wishlist-arrow">›</view>
+  </view>
+
   <view class="total-checkins">
     <view class="total-line"></view>
     <text class="total-text">累计打卡 {{stats.totalCheckinCount}} 次</text>

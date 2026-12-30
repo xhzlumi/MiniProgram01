@@ -756,3 +756,61 @@
   color: #9A9281;
   letter-spacing: 1rpx;
 }
+
+.wishlist-entry {
+  display: flex;
+  align-items: center;
+  margin-top: 20rpx;
+  padding: 24rpx 24rpx 24rpx 20rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 28rpx;
+  background: #FFFDF8;
+  box-shadow: 0 12rpx 30rpx rgba(34, 59, 52, 0.05);
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.wishlist-mark {
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx dashed #C8603F;
+  border-radius: 50%;
+  color: #C8603F;
+  font-size: 28rpx;
+  font-weight: 700;
+  transform: rotate(-5deg);
+}
+
+.wishlist-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.wishlist-title {
+  font-size: 30rpx;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.wishlist-sub {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  line-height: 1.45;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+}
+
+.wishlist-arrow {
+  margin-left: 10rpx;
+  flex-shrink: 0;
+  color: #C8603F;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32rpx;
+  line-height: 1;
+}

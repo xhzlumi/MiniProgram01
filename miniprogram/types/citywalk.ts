@@ -143,6 +143,77 @@ export interface CheckinItemVM {
   mood: string
 }
 
+/* -------------------- 想去清单与半日路线（成员 B · F6） -------------------- */
+
+/**
+ * 想去清单排序方式：
+ * - recent：最近收藏的城市与地点在前（默认，体现“新加进来的”优先）；
+ * - city：按城市与地点在 spots 数据中的出现顺序稳定排列。
+ */
+export type WishlistSort = 'recent' | 'city'
+
+/** 想去清单中的单个收藏地点视图模型 */
+export interface WishlistSpotVM {
+  id: string
+  name: string
+  city: string
+  district: string
+  category: string
+  cover: string
+  summary: string
+  /** 收藏序号：1 表示最近收藏，数字越大收藏越早（与当前排序方式无关） */
+  favOrder: number
+  /** 是否已经打过卡 */
+  checked: boolean
+}
+
+/** 半日路线的一站 */
+export interface HalfDayStopVM {
+  /** 第几站（从 1 开始） */
+  order: number
+  spotId: string
+  name: string
+  category: string
+  /** 距上一站的直线距离（公里，保留 1 位小数，最小 0.1；首站为 0） */
+  distanceFromPrevKm: number
+  /** 距离文案：首站“起点”，其余“距上一站约 X km” */
+  distanceText: string
+}
+
+/** 由同一座城市的收藏就近串联出的半日路线（不落库，每次由收藏实时推导） */
+export interface HalfDayRoute {
+  cityId: string
+  cityName: string
+  /** 站数（2–3 站） */
+  stopCount: number
+  stops: HalfDayStopVM[]
+  /** 各段直线距离之和（公里，保留 1 位小数） */
+  totalDistanceKm: number
+  /** 规划口径说明（如“按直线距离就近串联，最多 3 站，仅供半日规划参考”） */
+  hint: string
+}
+
+/** 按城市分组后的想去清单 */
+export interface WishlistGroup {
+  /** 城市 id；没有 cityId 的旧数据回退为 `city:${城市短名}` */
+  cityId: string
+  cityName: string
+  /** 省级行政区简称；查不到时为空字符串 */
+  provinceName: string
+  count: number
+  checkedCount: number
+  spots: WishlistSpotVM[]
+  /** 同城收藏 ≥2 时给出半日路线，否则为 null */
+  route: HalfDayRoute | null
+}
+
+/** 想去清单汇总（用于页头统计） */
+export interface WishlistSummary {
+  totalCount: number
+  cityCount: number
+  checkedCount: number
+}
+
 /** 地图坐标点 */
 export interface MapPoint {
   latitude: number

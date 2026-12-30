@@ -182,6 +182,11 @@ Page({
     wx.navigateTo({ url: '/pages/passport/passport' })
   },
 
+  /** 点击“想去清单”：进入收藏按城市分组与半日路线页（F6） */
+  onGoWishlist() {
+    wx.navigateTo({ url: '/pages/wishlist/wishlist' })
+  },
+
   /**
    * 点击“清空本机足迹”：二次确认后清除收藏与打卡记录（保留上次地区偏好），
    * 并把月历、选中日期重置回本月/今天；失败时提示且不改动页面状态。
