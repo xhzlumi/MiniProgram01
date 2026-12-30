@@ -563,10 +563,6 @@
   opacity: 0.72;
 }
 
-.mine-section-head {
-  margin-top: 46rpx;
-}
-
 .recent-card,
 .favorites-card {
   padding: 6rpx 24rpx;
@@ -664,11 +660,6 @@
   font-size: 34rpx;
   line-height: 1;
   color: #B8AE9B;
-}
-
-.mine-empty {
-  margin-top: 0;
-  padding: 48rpx 36rpx 44rpx;
 }
 
 .favorite-row {

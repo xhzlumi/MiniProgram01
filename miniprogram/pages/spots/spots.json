@@ -1,6 +1,7 @@
 {
   "usingComponents": {
-    "spot-card": "/components/spot-card/spot-card"
+    "spot-card": "/components/spot-card/spot-card",
+    "empty-state": "/components/empty-state/empty-state"
   },
   "navigationBarTitleText": "地点列表"
 }

@@ -12,6 +12,7 @@ import {
   saveCheckinMemo,
   toggleFavorite,
 } from '../../utils/store'
+import { DayWatcher, startDayWatcher } from '../../utils/day'
 
 /**
  * 取详情页的省/市层级文案（R11）：
@@ -37,6 +38,8 @@ function buildRegionPath(spot: Spot): string {
 Page({
   spotId: '',
   stampTimer: 0,
+  /** 跨午夜监听句柄（E1）；页面隐藏/卸载时停止 */
+  dayWatcher: null as DayWatcher | null,
 
   data: {
     spot: null as Spot | null,
@@ -90,10 +93,28 @@ Page({
     if (this.spotId) {
       this.refresh(false)
     }
+    this.watchDay()
+  },
+
+  /** 启动跨午夜监听（E1）：详情页停留跨过零点时刷新“今日已打卡”与今日手账可编辑状态 */
+  watchDay() {
+    this.stopDayWatch()
+    this.dayWatcher = startDayWatcher(() => {
+      this.refresh(false)
+    })
+  },
+
+  /** 停止跨午夜监听（E1）；重复调用安全 */
+  stopDayWatch() {
+    if (this.dayWatcher) {
+      this.dayWatcher.stop()
+      this.dayWatcher = null
+    }
   },
 
   /** 页面隐藏时清理印章计时器，并收起印章、恢复打卡按钮状态 */
   onHide() {
+    this.stopDayWatch()
     this.clearStampTimer()
     if (this.data.showStamp || this.data.checkinBusy) {
       this.setData({ showStamp: false, checkinBusy: false })
@@ -102,6 +123,7 @@ Page({
 
   /** 页面卸载时清理印章计时器 */
   onUnload() {
+    this.stopDayWatch()
     this.clearStampTimer()
   },
 

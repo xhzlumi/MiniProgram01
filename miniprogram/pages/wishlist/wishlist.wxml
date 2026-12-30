@@ -97,10 +97,12 @@
     </view>
   </block>
 
-  <view wx:else class="wish-empty">
-    <view class="wish-empty-mark serif">想</view>
-    <view class="wish-empty-title serif">还没有想去的地方</view>
-    <view class="wish-empty-sub">在列表或详情点一下心形，把想去的地点收进这里。</view>
-    <view class="wish-empty-btn" bindtap="onGoSpots" hover-class="btn-hover">去选地点</view>
-  </view>
+  <empty-state
+    wx:else
+    mark="想"
+    title="还没有想去的地方"
+    sub="在列表或详情点一下心形，把想去的地点收进这里。"
+    button-text="去选地点"
+    bind:action="onGoSpots"
+  />
 </view>

@@ -1,0 +1,76 @@
+.empty {
+  margin-top: 44rpx;
+  padding: 52rpx 36rpx;
+  border: 2rpx dashed #D9CDB7;
+  border-radius: 32rpx;
+  background: rgba(255, 253, 248, 0.7);
+  text-align: center;
+}
+
+.empty-mark {
+  width: 120rpx;
+  height: 120rpx;
+  margin: 0 auto 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx dashed #C8603F;
+  border-radius: 50%;
+  color: #C8603F;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+  font-size: 52rpx;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-6deg);
+}
+
+.empty-title {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+  font-size: 34rpx;
+  line-height: 1.4;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 2rpx;
+}
+
+.empty-sub {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin-top: 32rpx;
+}
+
+.empty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  margin: 0 8rpx;
+  padding: 0 52rpx;
+  border-radius: 999rpx;
+  background: #223B34;
+  color: #FFFDF8;
+  font-size: 26rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.empty-btn--ghost {
+  border: 2rpx solid #D9CDB7;
+  background: #FFFDF8;
+  color: #52645E;
+}
+
+.empty-btn--hover {
+  opacity: 0.86;
+  transform: scale(0.985);
+}

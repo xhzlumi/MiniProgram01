@@ -3,6 +3,7 @@ import { Checkins, WalkStats } from '../../types/citywalk'
 import { getCityById, getProvinceById, getProvinces } from '../../utils/regions'
 import { getVisitedSpotIds, getWalkStats } from '../../utils/stats'
 import { loadCheckins, loadFavorites } from '../../utils/store'
+import { DayWatcher, startDayWatcher } from '../../utils/day'
 
 /** 尚未加载数据时的空统计，字段与 WalkStats 保持一致 */
 const EMPTY_STATS: WalkStats = {
@@ -160,6 +161,9 @@ function buildSections(checkins: Checkins): CitySection[] {
 }
 
 Page({
+  /** 跨午夜监听句柄（E1）；页面隐藏/卸载时停止 */
+  dayWatcher: null as DayWatcher | null,
+
   data: {
     stats: EMPTY_STATS as WalkStats,
     progressStyle: 'width: 0%;',
@@ -172,6 +176,33 @@ Page({
   /** 每次显示护照页：以本地打卡/收藏刷新统计、徽章与集章册（从详情页返回也会更新） */
   onShow() {
     this.refresh()
+    this.watchDay()
+  },
+
+  /** 页面隐藏时停止跨午夜监听（E1） */
+  onHide() {
+    this.stopDayWatch()
+  },
+
+  /** 页面卸载时停止跨午夜监听（E1） */
+  onUnload() {
+    this.stopDayWatch()
+  },
+
+  /** 启动跨午夜监听（E1）：护照页停留跨过零点时重新计算连续天数、徽章与集章册 */
+  watchDay() {
+    this.stopDayWatch()
+    this.dayWatcher = startDayWatcher(() => {
+      this.refresh()
+    })
+  },
+
+  /** 停止跨午夜监听（E1）；重复调用安全 */
+  stopDayWatch() {
+    if (this.dayWatcher) {
+      this.dayWatcher.stop()
+      this.dayWatcher = null
+    }
   },
 
   /**

@@ -38,10 +38,6 @@
   height: 1080rpx;
 }
 
-.poster-empty {
-  margin-top: 28rpx;
-}
-
 .poster-actions {
   display: flex;
   align-items: center;

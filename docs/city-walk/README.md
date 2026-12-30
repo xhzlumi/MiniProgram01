@@ -129,5 +129,9 @@
 | [32-mine-report-entry.png](./screenshots/32-mine-report-entry.png) | S6-C（F7）实测：“我的”页“想去清单”下方新增“漫步报告 · 月度/年度足迹、热力图与城市分布”入口卡 |
 | [33-report-month.png](./screenshots/33-report-month.png) | 本月报告实测：2026年12月，1 次打卡 / 1 个地点 / 1 座城市 / 1 个省份；2026.12 月历热力图（30 日今天 1 级高亮）；城市分布 上海 1 次 · 1 个地点 · 100% |
 | [34-report-year.png](./screenshots/34-report-year.png) | 今年报告实测：2026年，1 次打卡 / 1 地点 / 1 城 / 1 省；1月–12月 年度热力图，12 月行 30 日今天描边高亮（城市分布卡在首屏底部，未滚动到） |
+| [35-report-section-head.png](./screenshots/35-report-section-head.png) | S6-D 实测（重开项目后）：报告页 section-head 公共组件——`HEATMAP / 打卡热力图 / 2026.12` 与 `CITY MIX / 城市分布 / 1 座城市` 正常渲染 |
+| [36-passport-section-head.png](./screenshots/36-passport-section-head.png) | 护照页 section-head 公共组件——`ACHIEVEMENTS / 成就徽章 / 已解锁 1 / 6` 与 `STAMP ALBUM / 集章册 / 点亮 1 / 186` 正常渲染 |
+| [37-spots-empty-state-component.png](./screenshots/37-spots-empty-state-component.png) | empty-state 公共组件实景：列表页搜索“zzz”无结果——“空”字虚线圈、标题/说明与“清除筛选”按钮 |
+| [38-spots-after-clear-filters.png](./screenshots/38-spots-after-clear-filters.png) | 点击 empty-state 的“清除筛选”后：组件 action 事件驱动页面清空搜索，全部 3 / 未打卡 2 / 已打卡 1，外滩卡片恢复 |
 
 未验证项（如实记录）：尚未做真机预览；非法地点 id 页面通过代码审查但未在模拟器手动触发；连续天数跨天分支通过代码/用例审查而非真实隔天设备测试。答辩前建议在真机上完整走一遍主流程。

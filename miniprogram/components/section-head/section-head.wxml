@@ -1,0 +1,7 @@
+<view class="head {{spaced ? 'head--spaced' : ''}} {{small ? 'head--small' : ''}}">
+  <view class="head-main">
+    <view wx:if="{{eyebrow}}" class="head-eyebrow">{{eyebrow}}</view>
+    <view wx:if="{{title}}" class="head-title {{small ? 'head-title--small' : ''}}">{{title}}</view>
+  </view>
+  <view wx:if="{{extra}}" class="head-extra {{small ? 'head-extra--small' : ''}}">{{extra}}</view>
+</view>

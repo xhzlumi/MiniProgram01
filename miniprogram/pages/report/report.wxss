@@ -146,30 +146,6 @@
   box-shadow: 0 12rpx 30rpx rgba(34, 59, 52, 0.05);
 }
 
-.report-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.report-card-title {
-  margin-top: 4rpx;
-  font-size: 32rpx;
-  line-height: 1.4;
-  font-weight: 700;
-  color: #223B34;
-  letter-spacing: 2rpx;
-}
-
-.report-card-extra {
-  margin-top: 8rpx;
-  flex-shrink: 0;
-  font-size: 21rpx;
-  line-height: 1.5;
-  color: #8D8A7C;
-  letter-spacing: 1rpx;
-}
-
 .heat-weekdays {
   display: flex;
   margin-top: 18rpx;
@@ -374,62 +350,3 @@
   transition: width 240ms ease;
 }
 
-.report-empty {
-  margin-top: 44rpx;
-  padding: 52rpx 36rpx;
-  border: 2rpx dashed #D9CDB7;
-  border-radius: 32rpx;
-  background: rgba(255, 253, 248, 0.7);
-  text-align: center;
-}
-
-.report-empty-mark {
-  width: 120rpx;
-  height: 120rpx;
-  margin: 0 auto 24rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 3rpx dashed #C8603F;
-  border-radius: 50%;
-  color: #C8603F;
-  font-size: 52rpx;
-  font-weight: 700;
-  transform: rotate(-6deg);
-}
-
-.report-empty-title {
-  font-size: 34rpx;
-  line-height: 1.4;
-  font-weight: 700;
-  color: #223B34;
-  letter-spacing: 2rpx;
-}
-
-.report-empty-sub {
-  margin-top: 12rpx;
-  font-size: 24rpx;
-  line-height: 1.7;
-  color: #8D8A7C;
-  letter-spacing: 1rpx;
-}
-
-.report-empty-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 88rpx;
-  margin-top: 32rpx;
-  padding: 0 56rpx;
-  border-radius: 999rpx;
-  background: #223B34;
-  color: #FFFDF8;
-  font-size: 26rpx;
-  font-weight: 600;
-  letter-spacing: 2rpx;
-}
-
-.btn-hover {
-  opacity: 0.86;
-  transform: scale(0.985);
-}

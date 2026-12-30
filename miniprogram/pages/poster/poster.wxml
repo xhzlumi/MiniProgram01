@@ -9,12 +9,14 @@
     <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
   </view>
 
-  <view wx:else class="empty-card poster-empty">
-    <view class="empty-mark serif">印</view>
-    <view class="empty-title serif">还没有可以画的足迹</view>
-    <view class="empty-sub">先去打卡一个地点，再回来生成你的专属漫步长图。</view>
-    <view class="empty-btn" bindtap="onGoSpots" hover-class="btn-hover">去选地点</view>
-  </view>
+  <empty-state
+    wx:else
+    mark="印"
+    title="还没有可以画的足迹"
+    sub="先去打卡一个地点，再回来生成你的专属漫步长图。"
+    button-text="去选地点"
+    bind:action="onGoSpots"
+  />
 
   <view wx:if="{{hasStamps}}" class="poster-actions">
     <view

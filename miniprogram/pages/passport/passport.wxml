@@ -45,13 +45,7 @@
     </view>
   </view>
 
-  <view class="section-head">
-    <view>
-      <view class="eyebrow">ACHIEVEMENTS</view>
-      <view class="section-title serif">成就徽章</view>
-    </view>
-    <view class="section-count">已解锁 {{unlockedCount}} / {{badges.length}}</view>
-  </view>
+  <section-head eyebrow="ACHIEVEMENTS" title="成就徽章" extra="已解锁 {{unlockedCount}} / {{badges.length}}" />
   <view class="badge-grid">
     <view
       wx:for="{{badges}}"
@@ -70,13 +64,7 @@
     </view>
   </view>
 
-  <view class="section-head">
-    <view>
-      <view class="eyebrow">STAMP ALBUM</view>
-      <view class="section-title serif">集章册</view>
-    </view>
-    <view class="section-count">点亮 {{stats.visitedSpotCount}} / {{stats.totalSpotCount}}</view>
-  </view>
+  <section-head eyebrow="STAMP ALBUM" title="集章册" extra="点亮 {{stats.visitedSpotCount}} / {{stats.totalSpotCount}}" />
 
   <view wx:for="{{sections}}" wx:key="cityId" class="album-card">
     <view class="album-head">

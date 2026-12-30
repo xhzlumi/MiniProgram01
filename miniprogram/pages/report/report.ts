@@ -2,8 +2,12 @@ import { spots } from '../../data/spots'
 import { ReportPeriod, WalkReport } from '../../types/citywalk'
 import { buildWalkReport } from '../../utils/report'
 import { loadCheckins } from '../../utils/store'
+import { DayWatcher, startDayWatcher } from '../../utils/day'
 
 Page({
+  /** 跨午夜监听句柄（E1）；页面隐藏/卸载时停止 */
+  dayWatcher: null as DayWatcher | null,
+
   data: {
     /** 当前报告周期：month 本月 / year 今年（F7） */
     period: 'month' as ReportPeriod,
@@ -21,6 +25,33 @@ Page({
   /** 每次显示（如从详情或列表返回）时以本地存储重新生成报告 */
   onShow() {
     this.refresh()
+    this.watchDay()
+  },
+
+  /** 页面隐藏时停止跨午夜监听（E1） */
+  onHide() {
+    this.stopDayWatch()
+  },
+
+  /** 页面卸载时停止跨午夜监听（E1） */
+  onUnload() {
+    this.stopDayWatch()
+  },
+
+  /** 启动跨午夜监听（E1）：报告页停留跨过零点时刷新“今天”标记；跨月/跨年时自动切换区间 */
+  watchDay() {
+    this.stopDayWatch()
+    this.dayWatcher = startDayWatcher(() => {
+      this.refresh()
+    })
+  },
+
+  /** 停止跨午夜监听（E1）；重复调用安全 */
+  stopDayWatch() {
+    if (this.dayWatcher) {
+      this.dayWatcher.stop()
+      this.dayWatcher = null
+    }
   },
 
   /**

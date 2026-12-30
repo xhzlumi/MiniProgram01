@@ -98,22 +98,25 @@
     />
   </view>
 
-  <view wx:elif="{{!hasBaseSpots}}" class="empty-card">
-    <view class="empty-mark serif">空</view>
-    <view class="empty-title serif">这座城市还没有漫步地点</view>
-    <view class="empty-sub">先去全国看看，或者换一座已经有地点的城市吧。</view>
-    <view class="empty-actions">
-      <view class="empty-btn" bindtap="onViewAllSpots" hover-class="btn-hover">查看全国</view>
-      <view class="empty-btn empty-btn--ghost" bindtap="onOpenRegions" hover-class="btn-hover">切换城市</view>
-    </view>
-  </view>
+  <empty-state
+    wx:elif="{{!hasBaseSpots}}"
+    mark="空"
+    title="这座城市还没有漫步地点"
+    sub="先去全国看看，或者换一座已经有地点的城市吧。"
+    button-text="查看全国"
+    secondary-text="切换城市"
+    bind:action="onViewAllSpots"
+    bind:secondary="onOpenRegions"
+  />
 
-  <view wx:else class="empty-card">
-    <view class="empty-mark serif">空</view>
-    <view class="empty-title serif">没有符合条件的地点</view>
-    <view class="empty-sub">换个关键词或筛选看看，也可以把全部地点都走一遍。</view>
-    <view class="empty-btn" bindtap="onResetFilters" hover-class="btn-hover">清除筛选</view>
-  </view>
+  <empty-state
+    wx:else
+    mark="空"
+    title="没有符合条件的地点"
+    sub="换个关键词或筛选看看，也可以把全部地点都走一遍。"
+    button-text="清除筛选"
+    bind:action="onResetFilters"
+  />
 
   <view class="list-foot">走过的每一步，都会留在这本护照里。</view>
 </view>

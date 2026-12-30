@@ -3,6 +3,7 @@ import { SpotCardVM, WalkStats } from '../../types/citywalk'
 import { getCityById, getProvinces } from '../../utils/regions'
 import { buildSpotCards, getVisitedSpotIds, getWalkStats, pickContinueRecommendations } from '../../utils/stats'
 import { loadCheckins, loadFavorites, loadLastRegion } from '../../utils/store'
+import { DayWatcher, startDayWatcher } from '../../utils/day'
 
 /** 首页热门城市直达的业务 id：覆盖不同片区，均已在 R5 中有地点 */
 const QUICK_CITY_IDS: string[] = [
@@ -48,6 +49,9 @@ const EMPTY_STATS: WalkStats = {
 }
 
 Page({
+  /** 跨午夜监听句柄（E1）；页面隐藏/卸载时停止 */
+  dayWatcher: null as DayWatcher | null,
+
   data: {
     stats: EMPTY_STATS as WalkStats,
     recommended: [] as SpotCardVM[],
@@ -73,6 +77,33 @@ Page({
   /** 每次回到首页：以本地存储为准刷新护照统计与推荐 */
   onShow() {
     this.refresh()
+    this.watchDay()
+  },
+
+  /** 页面隐藏时停止跨午夜监听（E1） */
+  onHide() {
+    this.stopDayWatch()
+  },
+
+  /** 页面卸载时停止跨午夜监听（E1） */
+  onUnload() {
+    this.stopDayWatch()
+  },
+
+  /** 启动跨午夜监听（E1）：首页停留在前台跨过零点时自动刷新“今日”相关统计与推荐 */
+  watchDay() {
+    this.stopDayWatch()
+    this.dayWatcher = startDayWatcher(() => {
+      this.refresh()
+    })
+  },
+
+  /** 停止跨午夜监听（E1）；重复调用安全 */
+  stopDayWatch() {
+    if (this.dayWatcher) {
+      this.dayWatcher.stop()
+      this.dayWatcher = null
+    }
   },
 
   /**

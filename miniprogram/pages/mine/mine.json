@@ -1,4 +1,7 @@
 {
-  "usingComponents": {},
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state",
+    "section-head": "/components/section-head/section-head"
+  },
   "navigationBarTitleText": "我的足迹"
 }

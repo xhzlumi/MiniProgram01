@@ -307,24 +307,6 @@
   margin-top: 26rpx;
 }
 
-.empty-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.empty-actions .empty-btn {
-  margin: 28rpx 10rpx 0;
-  padding: 0 40rpx;
-}
-
-.empty-btn--ghost {
-  border: 2rpx solid #D9CDB7;
-  background: transparent;
-  color: #223B34;
-}
-
 .list-foot {
   margin-top: 32rpx;
   text-align: center;

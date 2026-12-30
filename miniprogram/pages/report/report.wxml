@@ -49,14 +49,13 @@
 
   <block wx:if="{{report.hasCheckins}}">
     <view class="report-card">
-      <view class="report-card-head">
-        <view>
-          <view class="eyebrow">HEATMAP</view>
-          <view class="report-card-title serif">打卡热力图</view>
-        </view>
-        <view wx:if="{{period === 'month'}}" class="report-card-extra">{{report.monthHeat.label}}</view>
-        <view wx:else class="report-card-extra">{{report.title}}</view>
-      </view>
+      <section-head
+        eyebrow="HEATMAP"
+        title="打卡热力图"
+        extra="{{period === 'month' ? report.monthHeat.label : report.title}}"
+        spaced="{{false}}"
+        small="{{true}}"
+      />
 
       <block wx:if="{{period === 'month'}}">
         <view class="heat-weekdays">
@@ -99,13 +98,13 @@
     </view>
 
     <view class="report-card">
-      <view class="report-card-head">
-        <view>
-          <view class="eyebrow">CITY MIX</view>
-          <view class="report-card-title serif">城市分布</view>
-        </view>
-        <view class="report-card-extra">{{report.cityCount}} 座城市</view>
-      </view>
+      <section-head
+        eyebrow="CITY MIX"
+        title="城市分布"
+        extra="{{report.cityCount}} 座城市"
+        spaced="{{false}}"
+        small="{{true}}"
+      />
       <view class="city-share" wx:for="{{report.cities}}" wx:key="cityId">
         <view class="city-share-head">
           <view class="city-share-name-row">
@@ -121,10 +120,12 @@
     </view>
   </block>
 
-  <view wx:else class="report-empty">
-    <view class="report-empty-mark serif">报</view>
-    <view class="report-empty-title serif">{{period === 'month' ? '这个月还没有打卡记录' : '今年还没有打卡记录'}}</view>
-    <view class="report-empty-sub">去选一个地点，盖下第一枚印章，这里就会长出你的足迹。</view>
-    <view class="report-empty-btn" bindtap="onGoSpots" hover-class="btn-hover">去选地点</view>
-  </view>
+  <empty-state
+    wx:else
+    mark="报"
+    title="{{period === 'month' ? '这个月还没有打卡记录' : '今年还没有打卡记录'}}"
+    sub="去选一个地点，盖下第一枚印章，这里就会长出你的足迹。"
+    button-text="去选地点"
+    bind:action="onGoSpots"
+  />
 </view>

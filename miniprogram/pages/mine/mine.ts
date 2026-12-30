@@ -11,6 +11,7 @@ import {
   getWalkStats,
 } from '../../utils/stats'
 import { clearAllWalkData, loadCheckins, loadFavorites } from '../../utils/store'
+import { DayWatcher, startDayWatcher } from '../../utils/day'
 
 const WEEK_LABELS = ['一', '二', '三', '四', '五', '六', '日']
 
@@ -28,6 +29,9 @@ const EMPTY_STATS: WalkStats = {
 }
 
 Page({
+  /** 跨午夜监听句柄（E1）；页面隐藏/卸载时停止 */
+  dayWatcher: null as DayWatcher | null,
+
   cursorYear: 0,
   cursorMonth: 1,
 
@@ -44,6 +48,10 @@ Page({
     dayRecords: [] as CheckinItemVM[],
     recentRecords: [] as CheckinItemVM[],
     favoriteCards: [] as SpotCardVM[],
+    /** “最近打卡”区块标题右侧文案（供 section-head 组件使用） */
+    recentCountText: '',
+    /** “我的收藏”区块标题右侧文案（供 section-head 组件使用） */
+    favoriteCountText: '',
   },
 
   /** 初始化月历游标到当前年月，并默认选中今天 */
@@ -57,6 +65,33 @@ Page({
   /** 每次显示“我的足迹”时，以本地存储刷新统计、日历、记录与收藏 */
   onShow() {
     this.refresh()
+    this.watchDay()
+  },
+
+  /** 页面隐藏时停止跨午夜监听（E1） */
+  onHide() {
+    this.stopDayWatch()
+  },
+
+  /** 页面卸载时停止跨午夜监听（E1） */
+  onUnload() {
+    this.stopDayWatch()
+  },
+
+  /** 启动跨午夜监听（E1）：我的页停留在前台跨过零点时刷新日历今天标记、连续天数与最近打卡 */
+  watchDay() {
+    this.stopDayWatch()
+    this.dayWatcher = startDayWatcher(() => {
+      this.refresh()
+    })
+  },
+
+  /** 停止跨午夜监听（E1）；重复调用安全 */
+  stopDayWatch() {
+    if (this.dayWatcher) {
+      this.dayWatcher.stop()
+      this.dayWatcher = null
+    }
   },
 
   /** 以存储为准，重算统计（含全国省份总量）、月历、当日明细、最近打卡与收藏 */
@@ -77,6 +112,8 @@ Page({
     const dayTitle = selectedDate ? `${formatDayLabel(selectedDate)} · ${dayRecords.length} 个地点` : ''
     const recentRecords = buildRecentRecords(checkins, spots, 5)
     const favoriteCards = buildSpotCards(spots, checkins, favorites, 'all').filter(card => card.favorite)
+    const recentCountText = recentRecords.length > 0 ? `最近 ${recentRecords.length} 次到访` : ''
+    const favoriteCountText = favoriteCards.length > 0 ? `${favoriteCards.length} 个` : ''
     this.setData({
       stats,
       progressStyle: `width: ${stats.totalSpotPercent}%;`,
@@ -88,6 +125,8 @@ Page({
       dayRecords,
       recentRecords,
       favoriteCards,
+      recentCountText,
+      favoriteCountText,
     })
   },
 
