@@ -15,6 +15,12 @@ export interface Spot {
   tips: string[]
   featured?: boolean
   order?: number
+  /** 所属省级行政区 id（对应 Province.id）；R4 迁移旧数据时补齐，阶段一先保持可选以兼容旧 12 个地点 */
+  provinceId?: string
+  /** 所属城市 id（对应 City.id）；R4 迁移旧数据时补齐，阶段一先保持可选以兼容旧 12 个地点 */
+  cityId?: string
+  /** 是否热门地点（供热门筛选与推荐使用） */
+  hot?: boolean
 }
 
 /** 一次打卡：本地自然日 + 毫秒时间戳 */
@@ -124,4 +130,85 @@ export interface WalkMarker {
   height: number
   zIndex?: number
   callout?: WalkMarkerCallout
+}
+
+/* -------------------- 全国地区数据模型（成员 B · R1–R3） -------------------- */
+
+/**
+ * 省级行政区类型：
+ * - province：省（如四川省、浙江省）
+ * - municipality：直辖市（如北京市、上海市）
+ * - autonomousRegion：自治区（如内蒙古自治区、新疆维吾尔自治区）
+ * - specialAdministrativeRegion：特别行政区（如香港特别行政区）
+ */
+export type ProvinceType = 'province' | 'municipality' | 'autonomousRegion' | 'specialAdministrativeRegion'
+
+/**
+ * 地级行政区类型：
+ * - prefectureCity：地级市
+ * - autonomousPrefecture：自治州
+ * - prefecture：地区
+ * - league：盟
+ * - municipality：直辖市（只有一个城市项，用于统一按城市查询）
+ * - specialAdministrativeRegion：特别行政区（只有一个城市项，结构预留）
+ */
+export type CityKind =
+  | 'prefectureCity'
+  | 'autonomousPrefecture'
+  | 'prefecture'
+  | 'league'
+  | 'municipality'
+  | 'specialAdministrativeRegion'
+
+/** 大区分类：用于区域选择页按片区展示；港澳台单独成组 */
+export type RegionGroup = '华北' | '东北' | '华东' | '华中' | '华南' | '西南' | '西北' | '港澳台'
+
+/**
+ * 城市 / 地级行政区项。
+ * 约定：
+ * 1. id 全局唯一，便于本地存储与地图联动；省/自治区下的城市采用 `${provinceId}-${拼音}`，
+ *    直辖市与特别行政区只有一个城市项，其 id 与所属省级行政区 id 相同；
+ * 2. name 为展示用短名，必须与 Spot.city 保持一致（如“成都”“阿坝”“喀什”）；
+ * 3. 自治州 / 地区 / 盟的官方全称放在 fullName，name 只放通用简称，页面可按 kind 决定是否追加后缀。
+ */
+export interface City {
+  /** 全局唯一的城市 id */
+  id: string
+  /** 展示用短名（与 Spot.city 对应） */
+  name: string
+  /** 官方全称，如 成都市 / 阿坝藏族羌族自治州 / 喀什地区 */
+  fullName: string
+  /** 所属省级行政区 id */
+  provinceId: string
+  /** 地级行政区类型 */
+  kind: CityKind
+  /** 是否热门城市（首页/区域页优先展示用） */
+  hot?: boolean
+  /** 同省内展示顺序（从 1 开始，越小越靠前） */
+  order?: number
+}
+
+/**
+ * 省级行政区。
+ * 层级约定：
+ * - 省 / 自治区：cities 为其下全部地级行政区（地级市、自治州、地区、盟）；
+ * - 直辖市 / 特别行政区：cities 只含一个城市项（id 与省级 id 相同），页面可跳过“城市级”直接进入地点列表。
+ */
+export interface Province {
+  /** 省级行政区 id（小写拼音，如 sichuan、beijing） */
+  id: string
+  /** 官方全称，如 四川省 / 内蒙古自治区 / 香港特别行政区 */
+  name: string
+  /** 展示用简称，如 四川 / 内蒙古 / 香港 */
+  shortName: string
+  /** 省级行政区类型 */
+  type: ProvinceType
+  /** 所属大区，供区域页分组 */
+  region: RegionGroup
+  /** 下级城市 / 地级行政区；直辖市与特别行政区为单个城市项 */
+  cities: City[]
+  /** 是否热门省份 */
+  hot?: boolean
+  /** 展示顺序（从 1 开始，越小越靠前） */
+  order?: number
 }
