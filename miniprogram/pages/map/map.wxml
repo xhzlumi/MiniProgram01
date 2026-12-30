@@ -7,6 +7,7 @@
       </view>
       <view class="map-reset" bindtap="onResetView" hover-class="chip-hover" hover-stay-time="60">回到全城</view>
     </view>
+
     <view class="map-toolbar">
       <view class="city-row">
         <view
@@ -28,50 +29,80 @@
           <view class="legend-dot legend-dot--off"></view>
           <text>未打卡</text>
         </view>
+        <text wx:if="{{activeCity}}" class="map-progress">{{activeCity}} {{cityCheckedCount}}/{{cityTotal}}</text>
       </view>
+    </view>
+
+    <view class="map-filter-row" wx:if="{{!emptyCity}}">
+      <view class="filter-chip {{markerFilter === 'all' ? 'filter-chip--active' : ''}}" data-filter="all" bindtap="onFilterTap">全部</view>
+      <view class="filter-chip {{markerFilter === 'unvisited' ? 'filter-chip--active' : ''}}" data-filter="unvisited" bindtap="onFilterTap">未打卡</view>
+      <view class="filter-chip {{markerFilter === 'visited' ? 'filter-chip--active' : ''}}" data-filter="visited" bindtap="onFilterTap">已打卡</view>
     </view>
   </view>
 
-  <view class="map-frame">
-    <map
-      id="walkMap"
-      class="walk-map"
-      latitude="{{mapLatitude}}"
-      longitude="{{mapLongitude}}"
-      scale="{{mapScale}}"
-      markers="{{markers}}"
-      show-location="{{false}}"
-      show-compass="{{false}}"
-      enable-rotate="{{false}}"
-      enable-overlooking="{{false}}"
-      bindmarkertap="onMarkerTap"
-      bindtap="onMapTap"
-    ></map>
+  <view wx:if="{{emptyCity}}" class="map-empty-state">
+    <view class="empty-mark serif">路</view>
+    <view class="empty-title serif">{{emptyTitle}}</view>
+    <view class="empty-sub">{{emptySub}}</view>
+    <view class="empty-action" bindtap="onGoSpots" hover-class="btn-hover">去地点列表看看</view>
   </view>
 
-  <view class="map-bottom">
-    <view wx:if="{{selectedSpot}}" class="map-card">
-      <image class="map-card-cover" src="{{selectedSpot.cover}}" mode="aspectFill" />
-      <view class="map-card-body">
-        <view class="map-card-meta">
-          <text>{{selectedSpot.city}} · {{selectedSpot.district}}</text>
-          <text class="meta-sep">/</text>
-          <text>{{selectedSpot.category}}</text>
-        </view>
-        <view class="map-card-name serif">{{selectedSpot.name}}</view>
-        <view class="map-card-summary">{{selectedSpot.summary}}</view>
-        <view class="map-card-foot">
-          <view class="map-status {{selectedSpot.checked ? 'map-status--on' : ''}}">
-            <view class="map-status-dot"></view>
-            <text>{{selectedSpot.checked ? '已打卡' : '等待第一枚印章'}}</text>
+  <block wx:else>
+    <view class="map-frame">
+      <map
+        wx:if="{{!mapError}}"
+        id="walkMap"
+        class="walk-map"
+        latitude="{{mapLatitude}}"
+        longitude="{{mapLongitude}}"
+        scale="{{mapScale}}"
+        markers="{{markers}}"
+        show-location="{{false}}"
+        show-compass="{{false}}"
+        enable-rotate="{{false}}"
+        enable-overlooking="{{false}}"
+        bindmarkertap="onMarkerTap"
+        bindtap="onMapTap"
+        binderror="onMapError"
+      ></map>
+      <view wx:else class="map-error-state">
+        <view class="map-error-title serif">地图暂时没有加载出来</view>
+        <view class="map-error-sub">可以先看下方的地点卡片，或重新加载一次。</view>
+        <view class="map-retry" bindtap="onRetryMap" hover-class="btn-hover">重新加载</view>
+      </view>
+    </view>
+
+    <view class="map-bottom">
+      <view wx:if="{{selectedSpot}}" class="map-card">
+        <image class="map-card-cover" src="{{selectedSpot.cover}}" mode="aspectFill" />
+        <view class="map-card-body">
+          <view class="map-card-meta">
+            <text>{{selectedSpot.city}} · {{selectedSpot.district}}</text>
+            <text class="meta-sep">/</text>
+            <text>{{selectedSpot.category}}</text>
           </view>
-          <view class="map-go" bindtap="onViewDetail" hover-class="btn-hover">
-            <text>查看详情</text>
-            <text class="map-go-arrow">→</text>
+          <view class="map-card-name serif">{{selectedSpot.name}}</view>
+          <view class="map-card-summary">{{selectedSpot.summary}}</view>
+          <view class="map-card-foot">
+            <view class="map-status {{selectedSpot.checked ? 'map-status--on' : ''}}">
+              <view class="map-status-dot"></view>
+              <text>{{selectedSpot.checked ? '已打卡' : '等待第一枚印章'}}</text>
+            </view>
+            <view class="map-actions">
+              <view
+                class="map-checkin {{selectedCheckedToday ? 'map-checkin--done' : ''}}"
+                bindtap="onQuickCheckin"
+                hover-class="btn-hover"
+              >{{selectedCheckedToday ? '今日已打' : '打卡'}}</view>
+              <view class="map-go" bindtap="onViewDetail" hover-class="btn-hover">
+                <text>查看详情</text>
+                <text class="map-go-arrow">→</text>
+              </view>
+            </view>
           </view>
         </view>
       </view>
+      <view wx:else class="map-empty">{{emptyHint}}</view>
     </view>
-    <view wx:else class="map-empty">点一下地图上的图钉，看看这是哪里。</view>
-  </view>
+  </block>
 </view>

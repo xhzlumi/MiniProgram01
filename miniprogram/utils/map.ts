@@ -4,11 +4,30 @@ import { MapViewport } from '../types/map'
 /** 实测：当前成都/杭州约 7～8km 的坐标跨度在 scale 11 下可以完整显示 */
 const BASE_SPAN_KM = 8
 
+/** 坐标是否可用于地图：必须是有限数值且落在合法经纬度范围内 */
+export function hasValidCoordinate(spot: Spot): boolean {
+  if (!spot) {
+    return false
+  }
+  const { latitude, longitude } = spot
+  return (
+    typeof latitude === 'number' &&
+    typeof longitude === 'number' &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    longitude >= -180 &&
+    longitude <= 180
+  )
+}
+
 /**
  * 根据一个城市内所有地点的坐标，计算地图初始中心与缩放级别。
- * 纯函数，不依赖 wx.*，后续接入更多城市时无需再写死 scale。
+ * 纯函数，不依赖 wx.*；会自动忽略坐标缺失/非法的地点。
  */
-export function computeCityViewport(citySpots: Spot[]): MapViewport {
+export function computeCityViewport(rawCitySpots: Spot[]): MapViewport {
+  const citySpots = rawCitySpots.filter(hasValidCoordinate)
   if (citySpots.length === 0) {
     return { latitude: 0, longitude: 0, scale: 11 }
   }

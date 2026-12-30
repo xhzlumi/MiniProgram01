@@ -7,3 +7,6 @@ export interface MapViewport {
   /** 微信 map 组件的 scale（3–20） */
   scale: number
 }
+
+/** 地图 marker 的打卡筛选 */
+export type MarkerFilter = 'all' | 'visited' | 'unvisited'

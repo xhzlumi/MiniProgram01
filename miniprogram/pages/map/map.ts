@@ -1,8 +1,30 @@
 import { spots } from '../../data/spots'
 import { Spot, SpotCardVM, WalkMarker } from '../../types/citywalk'
+import { MarkerFilter } from '../../types/map'
 import { buildSpotCards, getCityList, getVisitedSpotIds } from '../../utils/stats'
-import { loadCheckins, loadFavorites } from '../../utils/store'
-import { computeCityViewport } from '../../utils/map'
+import { addCheckin, loadCheckins, loadFavorites } from '../../utils/store'
+import { toDateKey } from '../../utils/date'
+import { computeCityViewport, hasValidCoordinate } from '../../utils/map'
+
+/** 地图页自己维护的最近浏览城市（后续与 B 的 lastRegion 统一） */
+const MAP_LAST_CITY_KEY = 'citywalk:map:lastCity:v1'
+
+function readSavedCity(): string {
+  try {
+    const value = wx.getStorageSync(MAP_LAST_CITY_KEY)
+    return typeof value === 'string' ? value : ''
+  } catch (error) {
+    return ''
+  }
+}
+
+function saveCity(city: string): void {
+  try {
+    wx.setStorageSync(MAP_LAST_CITY_KEY, city)
+  } catch (error) {
+    // 存储失败不影响当前浏览，下次进入使用默认第一个城市
+  }
+}
 
 Page({
   selectedSpotId: '',
@@ -20,18 +42,29 @@ Page({
     mapScale: 11,
     markers: [] as WalkMarker[],
     selectedSpot: null as SpotCardVM | null,
+    selectedCheckedToday: false,
+    checkinBusy: false,
+    markerFilter: 'all' as MarkerFilter,
+    emptyHint: '点一下地图上的图钉，看看这是哪里。',
+    cityCheckedCount: 0,
+    cityTotal: 0,
+    emptyCity: false,
+    emptyTitle: '',
+    emptySub: '',
+    mapError: false,
   },
 
   onLoad() {
     const cities = getCityList(spots)
-    const initialCity = cities.length > 0 ? cities[0] : ''
+    const savedCity = readSavedCity()
+    const initialCity = savedCity && cities.indexOf(savedCity) >= 0
+      ? savedCity
+      : (cities.length > 0 ? cities[0] : '')
     this.setData({
       cities,
       activeCity: initialCity,
     })
-    if (initialCity) {
-      this.setCityView(initialCity)
-    }
+    this.setCityView(initialCity)
   },
 
   onShow() {
@@ -41,7 +74,12 @@ Page({
       const focusSpot = spots.find(spot => spot.id === focusId)
       app.globalData.mapFocusSpotId = ''
       if (focusSpot) {
-        this.focusSpotView(focusSpot)
+        if (hasValidCoordinate(focusSpot)) {
+          this.focusSpotView(focusSpot)
+        } else {
+          // 坐标异常的地点不强行加 marker，回退到它所在城市的可用视野/空状态
+          this.setCityView(focusSpot.city)
+        }
         return
       }
     }
@@ -49,25 +87,22 @@ Page({
     this.refreshMarkers()
   },
 
-  /** 从详情页「在地图中查看」进入：切到该地点所在城市，聚焦该地点并显示气泡 */
-  focusSpotView(spot: Spot) {
-    const citySpots = spots.filter(item => item.city === spot.city)
-    this.selectedSpotId = spot.id
-    this.calloutSpotId = spot.id
+  /** 取一个城市里坐标合法的地点；坐标缺失/非法的地点不用于地图 */
+  getValidCitySpots(city: string): Spot[] {
+    return spots.filter(spot => spot.city === city && hasValidCoordinate(spot))
+  },
+
+  /** 一次读取本地存储并生成地图页常用状态 */
+  collectState() {
     const checkins = loadCheckins()
     const favorites = loadFavorites()
     const visited = getVisitedSpotIds(checkins, spots)
-    const markers = this.buildMarkers(citySpots, visited)
-    const allCards = buildSpotCards(spots, checkins, favorites, 'all')
-    const selectedSpot = allCards.find(card => card.id === spot.id) || null
-    this.setData({
-      activeCity: spot.city,
-      markers,
-      mapLatitude: spot.latitude,
-      mapLongitude: spot.longitude,
-      mapScale: 13,
-      selectedSpot,
-    })
+    return {
+      checkins,
+      favorites,
+      visited,
+      todayKey: toDateKey(new Date()),
+    }
   },
 
   /** 生成当前城市某个地点的气泡文案 */
@@ -76,7 +111,7 @@ Page({
     return `${spot.name} · ${status} · ${spot.category}`
   },
 
-  /** 构造当前城市的 marker；只有被选中的地标才带 callout 气泡 */
+  /** 构造当前可见的 marker；只有被选中的地标才带 callout 气泡 */
   buildMarkers(citySpots: Spot[], visited: Set<string>): WalkMarker[] {
     const markerSpotIds: Record<number, string> = {}
     const markers: WalkMarker[] = citySpots.map((spot, index) => {
@@ -114,33 +149,66 @@ Page({
   },
 
   /**
+   * 按当前筛选构造 markers、底部卡片与统计。
+   * 不修改地图中心/缩放；筛选时如果选中的地标被隐藏，会切换到第一个可见地标。
+   */
+  buildViewState(citySpots: Spot[], filter: MarkerFilter) {
+    const state = this.collectState()
+    const visibleSpots = citySpots.filter(spot => {
+      if (filter === 'visited') {
+        return state.visited.has(spot.id)
+      }
+      if (filter === 'unvisited') {
+        return !state.visited.has(spot.id)
+      }
+      return true
+    })
+    if (!this.selectedSpotId || !visibleSpots.some(spot => spot.id === this.selectedSpotId)) {
+      this.selectedSpotId = visibleSpots.length > 0 ? visibleSpots[0].id : ''
+    }
+    if (this.calloutSpotId && !visibleSpots.some(spot => spot.id === this.calloutSpotId)) {
+      this.calloutSpotId = ''
+    }
+    const markers = this.buildMarkers(visibleSpots, state.visited)
+    const allCards = buildSpotCards(spots, state.checkins, state.favorites, 'all')
+    const selectedSpot = allCards.find(card => card.id === this.selectedSpotId) || null
+    const selectedCheckedToday = selectedSpot
+      ? (state.checkins[selectedSpot.id] || []).some(record => record.date === state.todayKey)
+      : false
+    const cityCheckedCount = citySpots.filter(spot => state.visited.has(spot.id)).length
+    const emptyHint = visibleSpots.length === 0
+      ? '这个筛选下暂时没有地点，换个筛选看看吧。'
+      : '点一下地图上的图钉，看看这是哪里。'
+    return {
+      markers,
+      selectedSpot,
+      selectedCheckedToday,
+      cityCheckedCount,
+      cityTotal: citySpots.length,
+      emptyHint,
+    }
+  },
+
+  /**
    * 仅刷新 marker 与底部卡片，不修改 mapLatitude / mapLongitude / mapScale。
-   * 用于：点选 marker、从其他页面返回地图、地图空白处关闭气泡。
+   * 用于：点选 marker、从其他页面返回地图、地图空白处关闭气泡、筛选、打卡后刷新。
    */
   refreshMarkers() {
     const activeCity = this.data.activeCity
-    const citySpots = spots.filter(spot => spot.city === activeCity)
+    const citySpots = this.getValidCitySpots(activeCity)
     if (citySpots.length === 0) {
-      this.markerSpotIds = {}
-      this.setData({
-        markers: [],
-        selectedSpot: null,
-      })
+      this.showEmptyCity(activeCity)
       return
     }
-    if (!this.selectedSpotId || !citySpots.some(spot => spot.id === this.selectedSpotId)) {
-      this.selectedSpotId = citySpots[0].id
-    }
-    if (this.calloutSpotId && !citySpots.some(spot => spot.id === this.calloutSpotId)) {
-      this.calloutSpotId = ''
-    }
-    const checkins = loadCheckins()
-    const favorites = loadFavorites()
-    const visited = getVisitedSpotIds(checkins, spots)
-    const markers = this.buildMarkers(citySpots, visited)
-    const allCards = buildSpotCards(spots, checkins, favorites, 'all')
-    const selectedSpot = allCards.find(card => card.id === this.selectedSpotId) || null
-    this.setData({ markers, selectedSpot })
+    const viewState = this.buildViewState(citySpots, this.data.markerFilter)
+    this.setData({
+      markers: viewState.markers,
+      selectedSpot: viewState.selectedSpot,
+      selectedCheckedToday: viewState.selectedCheckedToday,
+      cityCheckedCount: viewState.cityCheckedCount,
+      cityTotal: viewState.cityTotal,
+      emptyHint: viewState.emptyHint,
+    })
   },
 
   /**
@@ -148,18 +216,9 @@ Page({
    * 同时在一个 setData 中提交城市标签、markers、中心和选中卡片，避免状态不一致。
    */
   setCityView(city: string) {
-    const citySpots = spots.filter(spot => spot.city === city)
+    const citySpots = this.getValidCitySpots(city)
     if (citySpots.length === 0) {
-      this.markerSpotIds = {}
-      this.selectedSpotId = ''
-      this.calloutSpotId = ''
-      this.setData({
-        activeCity: city,
-        markers: [],
-        selectedSpot: null,
-        mapLatitude: 0,
-        mapLongitude: 0,
-      })
+      this.showEmptyCity(city)
       return
     }
     if (!this.selectedSpotId || !citySpots.some(spot => spot.id === this.selectedSpotId)) {
@@ -168,20 +227,85 @@ Page({
     if (this.calloutSpotId && !citySpots.some(spot => spot.id === this.calloutSpotId)) {
       this.calloutSpotId = ''
     }
-    const checkins = loadCheckins()
-    const favorites = loadFavorites()
-    const visited = getVisitedSpotIds(checkins, spots)
-    const markers = this.buildMarkers(citySpots, visited)
-    const allCards = buildSpotCards(spots, checkins, favorites, 'all')
-    const selectedSpot = allCards.find(card => card.id === this.selectedSpotId) || null
+    const viewState = this.buildViewState(citySpots, 'all')
     const viewport = computeCityViewport(citySpots)
+    saveCity(city)
     this.setData({
       activeCity: city,
-      markers,
+      markerFilter: 'all',
+      markers: viewState.markers,
+      selectedSpot: viewState.selectedSpot,
+      selectedCheckedToday: viewState.selectedCheckedToday,
+      cityCheckedCount: viewState.cityCheckedCount,
+      cityTotal: viewState.cityTotal,
+      emptyHint: viewState.emptyHint,
+      emptyCity: false,
+      emptyTitle: '',
+      emptySub: '',
+      mapError: false,
       mapLatitude: viewport.latitude,
       mapLongitude: viewport.longitude,
       mapScale: viewport.scale,
-      selectedSpot,
+    })
+  },
+
+  /** 城市没有可用地点时显示友好的空状态，而不是空白地图 */
+  showEmptyCity(city: string) {
+    this.markerSpotIds = {}
+    this.selectedSpotId = ''
+    this.calloutSpotId = ''
+    const hasCity = !!city && this.data.cities.indexOf(city) >= 0
+    this.setData({
+      activeCity: city,
+      markerFilter: 'all',
+      markers: [],
+      selectedSpot: null,
+      selectedCheckedToday: false,
+      checkinBusy: false,
+      cityCheckedCount: 0,
+      cityTotal: 0,
+      emptyHint: '点一下地图上的图钉，看看这是哪里。',
+      emptyCity: true,
+      emptyTitle: hasCity ? '这个城市暂时没有可漫步的地点' : '还没有可漫步的城市',
+      emptySub: hasCity ? '换一个城市看看，或者等待地点数据补充。' : '地点数据正在整理中，稍后再来看看吧。',
+      mapLatitude: 0,
+      mapLongitude: 0,
+      mapScale: 11,
+      mapError: false,
+    })
+  },
+
+  /** 从详情页「在地图中查看」进入：切到该地点所在城市，聚焦该地点并显示气泡 */
+  focusSpotView(spot: Spot) {
+    if (!hasValidCoordinate(spot)) {
+      this.setCityView(spot.city)
+      return
+    }
+    const citySpots = this.getValidCitySpots(spot.city)
+    if (citySpots.length === 0) {
+      this.showEmptyCity(spot.city)
+      return
+    }
+    this.selectedSpotId = spot.id
+    this.calloutSpotId = spot.id
+    const viewState = this.buildViewState(citySpots, 'all')
+    saveCity(spot.city)
+    this.setData({
+      activeCity: spot.city,
+      markerFilter: 'all',
+      markers: viewState.markers,
+      selectedSpot: viewState.selectedSpot,
+      selectedCheckedToday: viewState.selectedCheckedToday,
+      cityCheckedCount: viewState.cityCheckedCount,
+      cityTotal: viewState.cityTotal,
+      emptyHint: viewState.emptyHint,
+      emptyCity: false,
+      emptyTitle: '',
+      emptySub: '',
+      mapError: false,
+      mapLatitude: spot.latitude,
+      mapLongitude: spot.longitude,
+      mapScale: 13,
     })
   },
 
@@ -232,10 +356,90 @@ Page({
     this.refreshMarkers()
   },
 
+  /** 切换已打卡/未打卡筛选；只刷新 marker 与卡片，不改变地图视野 */
+  onFilterTap(e: { currentTarget?: { dataset?: { filter?: string } } }) {
+    const raw = e.currentTarget && e.currentTarget.dataset ? String(e.currentTarget.dataset.filter || '') : ''
+    if (raw !== 'all' && raw !== 'visited' && raw !== 'unvisited') {
+      return
+    }
+    if (raw === this.data.markerFilter) {
+      return
+    }
+    const citySpots = this.getValidCitySpots(this.data.activeCity)
+    if (citySpots.length === 0) {
+      return
+    }
+    const viewState = this.buildViewState(citySpots, raw)
+    this.setData({
+      markerFilter: raw,
+      markers: viewState.markers,
+      selectedSpot: viewState.selectedSpot,
+      selectedCheckedToday: viewState.selectedCheckedToday,
+      cityCheckedCount: viewState.cityCheckedCount,
+      cityTotal: viewState.cityTotal,
+      emptyHint: viewState.emptyHint,
+    })
+  },
+
+  /** 地图底部卡片的快捷打卡入口：复用 store 的 addCheckin，不改存储结构 */
+  onQuickCheckin() {
+    if (this.data.checkinBusy) {
+      return
+    }
+    const spot = this.data.selectedSpot
+    if (!spot) {
+      return
+    }
+    if (this.data.selectedCheckedToday) {
+      wx.showToast({ title: '今天已经在这里打过卡啦', icon: 'none' })
+      return
+    }
+    this.setData({ checkinBusy: true })
+    const result = addCheckin(spot.id)
+    if (result === 'duplicate') {
+      this.setData({ checkinBusy: false })
+      wx.showToast({ title: '今天已经在这里打过卡啦', icon: 'none' })
+      this.refreshMarkers()
+      return
+    }
+    if (result === 'error') {
+      this.setData({ checkinBusy: false })
+      wx.showToast({ title: '保存失败，请再试一次', icon: 'none' })
+      return
+    }
+    this.setData({ checkinBusy: false })
+    this.refreshMarkers()
+    wx.showToast({ title: '打卡成功 +1', icon: 'success', duration: 1200 })
+    try {
+      ;(wx as any).vibrateShort({ type: 'light', fail: () => undefined })
+    } catch (error) {
+      // 震动只是增强反馈，失败不影响打卡
+    }
+  },
+
+  /** map 组件创建/鉴权失败等错误兜底 */
+  onMapError() {
+    this.setData({ mapError: true })
+  },
+
+  /** 地图加载失败后的重试 */
+  onRetryMap() {
+    if (!this.data.activeCity) {
+      return
+    }
+    this.setData({ mapError: false }, () => {
+      this.setCityView(this.data.activeCity)
+    })
+  },
+
   onViewDetail() {
     if (!this.selectedSpotId) {
       return
     }
     wx.navigateTo({ url: `/pages/detail/detail?id=${this.selectedSpotId}` })
+  },
+
+  onGoSpots() {
+    wx.navigateTo({ url: '/pages/spots/spots' })
   },
 })
