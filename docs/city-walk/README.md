@@ -112,5 +112,8 @@
 | [15-poster-page.png](./screenshots/15-poster-page.png) | 漫步长图：Canvas 实绘海报（标题、1/96 / 1/30 / 1/34、外滩印章、页脚日期）与保存/分享按钮 |
 | [16-poster-share-preview.png](./screenshots/16-poster-share-preview.png) | 点击“分享给好友”后的微信分享预览：标题带“点亮 1 个地点，走过 1 座城市”与海报缩略图 |
 | [17-passport-page.png](./screenshots/17-passport-page.png) | 护照集章页：深绿摘要、成就徽章 1/6、集章册标题与成都卡（实测截图；徽章说明文字的缩短小修在其后） |
+| [18-home-r5-batch3.png](./screenshots/18-home-r5-batch3.png) | R5 第三批编译后首页实测：已点亮 1/141、走过城市 1/45、全国漫步“去 45 座城市” |
+| [19-mine-r5-batch3.png](./screenshots/19-mine-r5-batch3.png) | 第三批后“我的”页实测：1/141 地点、1/45 城市、1/34 省份与“漫步长图 / 护照集章”入口 |
+| [20-passport-r5-batch3.png](./screenshots/20-passport-r5-batch3.png) | 第三批后护照集章页实测：1/141 / 1/45 / 1/34、成就 1/6、集章册“点亮 1/141”、成都卡“四川 · 0/6” |
 
 未验证项（如实记录）：尚未做真机预览；非法地点 id 页面通过代码审查但未在模拟器手动触发；连续天数跨天分支通过代码/用例审查而非真实隔天设备测试。答辩前建议在真机上完整走一遍主流程。
