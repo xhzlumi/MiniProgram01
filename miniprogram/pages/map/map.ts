@@ -2,6 +2,7 @@ import { spots } from '../../data/spots'
 import { Spot, SpotCardVM, WalkMarker } from '../../types/citywalk'
 import { buildSpotCards, getCityList, getVisitedSpotIds } from '../../utils/stats'
 import { loadCheckins, loadFavorites } from '../../utils/store'
+import { computeCityViewport } from '../../utils/map'
 
 Page({
   selectedSpotId: '',
@@ -85,9 +86,13 @@ Page({
         id: markerId,
         latitude: spot.latitude,
         longitude: spot.longitude,
-        iconPath: visited.has(spot.id) ? '/assets/icons/pin-visited.png' : '/assets/icons/pin-unvisited.png',
-        width: 34,
-        height: 42,
+        iconPath: spot.id === this.selectedSpotId
+          ? '/assets/icons/pin-selected.png'
+          : visited.has(spot.id)
+            ? '/assets/icons/pin-visited.png'
+            : '/assets/icons/pin-unvisited.png',
+        width: spot.id === this.selectedSpotId ? 40 : 34,
+        height: spot.id === this.selectedSpotId ? 50 : 42,
         zIndex: spot.id === this.selectedSpotId ? 3 : 1,
       }
       if (spot.id === this.calloutSpotId) {
@@ -169,21 +174,24 @@ Page({
     const markers = this.buildMarkers(citySpots, visited)
     const allCards = buildSpotCards(spots, checkins, favorites, 'all')
     const selectedSpot = allCards.find(card => card.id === this.selectedSpotId) || null
-    let latSum = 0
-    let lngSum = 0
-    for (const spot of citySpots) {
-      latSum += spot.latitude
-      lngSum += spot.longitude
-    }
+    const viewport = computeCityViewport(citySpots)
     this.setData({
       activeCity: city,
       markers,
-      mapLatitude: Number((latSum / citySpots.length).toFixed(6)),
-      mapLongitude: Number((lngSum / citySpots.length).toFixed(6)),
-      // scale 11 可稳定容纳同一城市的全部示例地点，避免边缘图钉被裁剪
-      mapScale: 11,
+      mapLatitude: viewport.latitude,
+      mapLongitude: viewport.longitude,
+      mapScale: viewport.scale,
       selectedSpot,
     })
+  },
+
+  /** 显式回到当前城市的全城视野（例如用户拖动/缩放地图之后） */
+  onResetView() {
+    if (!this.data.activeCity) {
+      return
+    }
+    this.calloutSpotId = ''
+    this.setCityView(this.data.activeCity)
   },
 
   onCityTap(e: { currentTarget?: { dataset?: { city?: string } } }) {

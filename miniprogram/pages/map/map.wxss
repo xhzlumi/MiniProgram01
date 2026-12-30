@@ -12,6 +12,31 @@
   flex-shrink: 0;
 }
 
+.map-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.map-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-reset {
+  flex-shrink: 0;
+  margin-left: 20rpx;
+  padding: 12rpx 26rpx;
+  border: 2rpx solid rgba(34, 59, 52, 0.25);
+  border-radius: 999rpx;
+  background: rgba(255, 253, 248, 0.72);
+  color: #223B34;
+  font-size: 23rpx;
+  line-height: 1.4;
+  letter-spacing: 2rpx;
+  font-weight: 600;
+}
+
 .map-heading {
   margin-top: 6rpx;
   font-size: 46rpx;

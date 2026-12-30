@@ -1,7 +1,12 @@
 <view class="map-page">
   <view class="map-top">
-    <view class="eyebrow">WANDER MAP</view>
-    <view class="map-heading serif">把城市，摊开来看</view>
+    <view class="map-head-row">
+      <view class="map-head-text">
+        <view class="eyebrow">WANDER MAP</view>
+        <view class="map-heading serif">把城市，摊开来看</view>
+      </view>
+      <view class="map-reset" bindtap="onResetView" hover-class="chip-hover" hover-stay-time="60">回到全城</view>
+    </view>
     <view class="map-toolbar">
       <view class="city-row">
         <view
