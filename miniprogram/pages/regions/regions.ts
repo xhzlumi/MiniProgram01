@@ -1,3 +1,4 @@
+import { getSpotDetailUrl } from '../../utils/cover'
 import { spots } from '../../data/spots'
 import { City, Province, ProvinceType, RegionGroup, SpotCardVM } from '../../types/citywalk'
 import {
@@ -383,7 +384,7 @@ Page({
   onSelectSpot(e: { detail?: { id?: string } }) {
     const id = e.detail && e.detail.id
     if (id) {
-      wx.navigateTo({ url: `/pages/detail/detail?id=${id}` })
+      wx.navigateTo({ url: getSpotDetailUrl(id) })
     }
   },
 

@@ -2,7 +2,6 @@
   "pages": [
     "pages/index/index",
     "pages/spots/spots",
-    "pages/detail/detail",
     "pages/map/map",
     "pages/route/route",
     "pages/mine/mine",
@@ -47,5 +46,49 @@
   },
   "style": "v2",
   "componentFramework": "glass-easel",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "subpackages": [
+    {
+      "root": "pkg-xinan",
+      "pages": [
+        "pages/detail/detail"
+      ]
+    },
+    {
+      "root": "pkg-huadong",
+      "pages": [
+        "pages/detail/detail"
+      ]
+    },
+    {
+      "root": "pkg-huabei",
+      "pages": [
+        "pages/detail/detail"
+      ]
+    },
+    {
+      "root": "pkg-xibei",
+      "pages": [
+        "pages/detail/detail"
+      ]
+    },
+    {
+      "root": "pkg-huanan",
+      "pages": [
+        "pages/detail/detail"
+      ]
+    },
+    {
+      "root": "pkg-huazhong",
+      "pages": [
+        "pages/detail/detail"
+      ]
+    },
+    {
+      "root": "pkg-dongbei",
+      "pages": [
+        "pages/detail/detail"
+      ]
+    }
+  ]
 }

@@ -1,3 +1,4 @@
+import { getSpotDetailUrl } from '../../utils/cover'
 import { spots } from '../../data/spots'
 import { WishlistGroup, WishlistSort, WishlistSummary } from '../../types/citywalk'
 import { loadCheckins, loadFavorites, toggleFavorite } from '../../utils/store'
@@ -73,7 +74,7 @@ Page({
     if (!id) {
       return
     }
-    wx.navigateTo({ url: `/pages/detail/detail?id=${id}` })
+    wx.navigateTo({ url: getSpotDetailUrl(id) })
   },
 
   /**

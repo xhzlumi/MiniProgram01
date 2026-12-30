@@ -1,3 +1,4 @@
+import { getSpotDetailUrl } from '../../utils/cover'
 import { spots } from '../../data/spots'
 import { CalendarCell, CheckinItemVM, SpotCardVM, WalkStats } from '../../types/citywalk'
 import { formatDayLabel, toDateKey } from '../../utils/date'
@@ -191,7 +192,7 @@ Page({
   onRecordTap(e: { currentTarget?: { dataset?: { id?: string } } }) {
     const id = e.currentTarget && e.currentTarget.dataset ? String(e.currentTarget.dataset.id || '') : ''
     if (id) {
-      wx.navigateTo({ url: `/pages/detail/detail?id=${id}` })
+      wx.navigateTo({ url: getSpotDetailUrl(id) })
     }
   },
 
@@ -202,7 +203,7 @@ Page({
   onSelectSpot(e: { currentTarget?: { dataset?: { id?: string } } }) {
     const id = e.currentTarget && e.currentTarget.dataset ? String(e.currentTarget.dataset.id || '') : ''
     if (id) {
-      wx.navigateTo({ url: `/pages/detail/detail?id=${id}` })
+      wx.navigateTo({ url: getSpotDetailUrl(id) })
     }
   },
 

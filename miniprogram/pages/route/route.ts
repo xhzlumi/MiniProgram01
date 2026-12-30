@@ -1,3 +1,4 @@
+import { getSpotDetailUrl } from '../../utils/cover'
 import { spots } from '../../data/spots'
 import { City, Spot } from '../../types/citywalk'
 import { getCityById, getCityByName, getSpotsByCity } from '../../utils/regions'
@@ -400,7 +401,7 @@ Page({
   onViewSpot(e: { currentTarget?: { dataset?: { id?: string } } }) {
     const id = e.currentTarget && e.currentTarget.dataset ? String(e.currentTarget.dataset.id || '') : ''
     if (id) {
-      wx.navigateTo({ url: `/pages/detail/detail?id=${id}` })
+      wx.navigateTo({ url: getSpotDetailUrl(id) })
     }
   },
 

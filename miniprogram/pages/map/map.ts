@@ -1,3 +1,4 @@
+import { getSpotDetailUrl } from '../../utils/cover'
 import { spots } from '../../data/spots'
 import { City, Spot, SpotCardVM, WalkMarker } from '../../types/citywalk'
 import { MarkerFilter } from '../../types/map'
@@ -519,7 +520,7 @@ Page({
     if (!this.selectedSpotId) {
       return
     }
-    wx.navigateTo({ url: `/pages/detail/detail?id=${this.selectedSpotId}` })
+    wx.navigateTo({ url: getSpotDetailUrl(this.selectedSpotId) })
   },
 
   /** 进入路线规划：带上当前城市 id 与当前选中地点（作为默认起点） */
