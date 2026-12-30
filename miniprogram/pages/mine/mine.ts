@@ -172,6 +172,16 @@ Page({
     wx.navigateTo({ url: '/pages/spots/spots' })
   },
 
+  /** 点击“漫步长图”：进入 Canvas 海报生成页（F3） */
+  onGoPoster() {
+    wx.navigateTo({ url: '/pages/poster/poster' })
+  },
+
+  /** 点击“护照集章”：进入护照集章与成就徽章页（F4） */
+  onGoPassport() {
+    wx.navigateTo({ url: '/pages/passport/passport' })
+  },
+
   /**
    * 点击“清空本机足迹”：二次确认后清除收藏与打卡记录（保留上次地区偏好），
    * 并把月历、选中日期重置回本月/今天；失败时提示且不改动页面状态。

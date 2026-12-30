@@ -64,6 +64,25 @@
     </view>
   </view>
 
+  <view class="feature-row">
+    <view class="feature-card" bindtap="onGoPoster" hover-class="btn-hover">
+      <view class="feature-mark serif">图</view>
+      <view class="feature-copy">
+        <view class="feature-title serif">漫步长图</view>
+        <view class="feature-sub">生成手账海报</view>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+    <view class="feature-card feature-card--seal" bindtap="onGoPassport" hover-class="btn-hover">
+      <view class="feature-mark serif">章</view>
+      <view class="feature-copy">
+        <view class="feature-title serif">护照集章</view>
+        <view class="feature-sub">徽章与集章册</view>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+  </view>
+
   <view class="total-checkins">
     <view class="total-line"></view>
     <text class="total-text">累计打卡 {{stats.totalCheckinCount}} 次</text>
