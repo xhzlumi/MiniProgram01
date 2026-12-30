@@ -4,6 +4,11 @@ import { Spot } from '../types/citywalk'
  * 12 个示例漫步地点（成都 6 个 + 杭州 6 个）。
  * 只保存公开地点信息；坐标是便于地图展示的近似点。
  * 想换成你们所在的城市，只需整体替换这里的数据和 assets/covers 下的封面。
+ *
+ * 成员 B · R4 迁移说明：
+ * - 保留原 id、city、坐标等全部字段与顺序，本地收藏/打卡数据不受影响；
+ * - 新增 provinceId / cityId 指向 data/regions.ts 中的省级与城市项；
+ * - hot 沿用 v1 的 featured 编辑判断（宽窄巷子、人民公园、断桥残雪），供热门筛选使用。
  */
 export const spots: Spot[] = [
   {
@@ -21,6 +26,9 @@ export const spots: Spot[] = [
     tips: ['建议傍晚前往，灯笼亮起时最有氛围', '巷子里人多，拍照时记得给行人让路'],
     featured: true,
     order: 1,
+    provinceId: 'sichuan',
+    cityId: 'sichuan-chengdu',
+    hot: true,
   },
   {
     id: 'spot_002',
@@ -37,6 +45,9 @@ export const spots: Spot[] = [
     tips: ['周末茶社人多，建议上午早点去占座', '公园里的相亲角也值得慢慢逛一逛'],
     featured: true,
     order: 2,
+    provinceId: 'sichuan',
+    cityId: 'sichuan-chengdu',
+    hot: true,
   },
   {
     id: 'spot_003',
@@ -52,6 +63,9 @@ export const spots: Spot[] = [
     description: '川西风格的坡屋顶与现代玻璃幕墙在这里相遇。白天逛店看展，夜里灯火亮起，是成都最摩登的一面。',
     tips: ['大慈寺就在街区中间，逛累了可以进去坐坐', '晚上八点后的灯光更好看'],
     order: 3,
+    provinceId: 'sichuan',
+    cityId: 'sichuan-chengdu',
+    hot: false,
   },
   {
     id: 'spot_004',
@@ -67,6 +81,9 @@ export const spots: Spot[] = [
     description: '为纪念唐代女诗人薛涛而建的公园，满园翠竹临江而立。走累了在江边坐一会儿，听风穿过竹叶的声音。',
     tips: ['公园竹种很多，慢慢走别错过铭牌', '江边蚊虫较多，夏天记得带驱蚊水'],
     order: 4,
+    provinceId: 'sichuan',
+    cityId: 'sichuan-chengdu',
+    hot: false,
   },
   {
     id: 'spot_005',
@@ -82,6 +99,9 @@ export const spots: Spot[] = [
     description: '红砖厂房、巨大的管道和涂鸦墙，记录着老工业区的过去。现在这里是展览、演出和独立小店聚集地。',
     tips: ['适合下午到傍晚，光线打在红砖上很出片', '园区很大，穿双舒服的鞋'],
     order: 5,
+    provinceId: 'sichuan',
+    cityId: 'sichuan-chengdu',
+    hot: false,
   },
   {
     id: 'spot_006',
@@ -97,6 +117,9 @@ export const spots: Spot[] = [
     description: '歌里唱过的那条路，如今依然有热闹的小馆子和安静的旧书店。随便拐进一条小巷，都能遇见成都的烟火气。',
     tips: ['晚饭后散步最舒服，可以一路吃到夜宵', '小巷子多，开着地图慢慢逛'],
     order: 6,
+    provinceId: 'sichuan',
+    cityId: 'sichuan-chengdu',
+    hot: false,
   },
   {
     id: 'spot_007',
@@ -113,6 +136,9 @@ export const spots: Spot[] = [
     tips: ['清晨人最少，光线也柔和', '节假日桥面拥挤，注意脚下安全'],
     featured: true,
     order: 7,
+    provinceId: 'zhejiang',
+    cityId: 'zhejiang-hangzhou',
+    hot: true,
   },
   {
     id: 'spot_008',
@@ -128,6 +154,9 @@ export const spots: Spot[] = [
     description: '贯穿西湖南北的长堤，两侧垂柳与湖水相映。春天花开时最美，其他季节也适合租辆自行车慢慢骑。',
     tips: ['苏堤很长，建议预留一小时以上', '西湖周边周末限行，公共交通更方便'],
     order: 8,
+    provinceId: 'zhejiang',
+    cityId: 'zhejiang-hangzhou',
+    hot: false,
   },
   {
     id: 'spot_009',
@@ -143,6 +172,9 @@ export const spots: Spot[] = [
     description: '西湖十景之一，夏天满池荷叶铺开，风一吹就是清甜的荷香。园中的亭台水榭，适合停下来发会儿呆。',
     tips: ['六月到八月是荷花季', '从岳庙方向进来离荷塘最近'],
     order: 9,
+    provinceId: 'zhejiang',
+    cityId: 'zhejiang-hangzhou',
+    hot: false,
   },
   {
     id: 'spot_010',
@@ -158,6 +190,9 @@ export const spots: Spot[] = [
     description: '青石板路两侧是仿古店铺和老字号，胡庆余堂、各种手作小摊都在这里。适合空着肚子来，一路逛一路吃。',
     tips: ['避开中午旅行团高峰，傍晚更悠闲', '老字号糕点可以先买小份尝尝'],
     order: 10,
+    provinceId: 'zhejiang',
+    cityId: 'zhejiang-hangzhou',
+    hot: false,
   },
   {
     id: 'spot_011',
@@ -173,6 +208,9 @@ export const spots: Spot[] = [
     description: '曾是南宋都城的主干道，如今是一条安静的步行街。石板路、老墙门和梧桐树影，很适合慢慢走、慢慢看。',
     tips: ['从鼓楼往南走，一路都有小惊喜', '和河坊街相邻，可以安排在同一个下午'],
     order: 11,
+    provinceId: 'zhejiang',
+    cityId: 'zhejiang-hangzhou',
+    hot: false,
   },
   {
     id: 'spot_012',
@@ -188,5 +226,8 @@ export const spots: Spot[] = [
     description: '京杭大运河边的小街，白墙黑瓦、木门花窗，保留着老杭州的水乡气质。找家河边小店坐下，看船来船往。',
     tips: ['街区不大，适合下午慢慢逛', '河边的咖啡馆和手作店值得进去看看'],
     order: 12,
+    provinceId: 'zhejiang',
+    cityId: 'zhejiang-hangzhou',
+    hot: false,
   },
 ]
