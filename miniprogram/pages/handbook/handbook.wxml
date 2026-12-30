@@ -1,0 +1,100 @@
+<view class="page handbook-page">
+  <view class="hb-header">
+    <view class="hb-eyebrow">MY SOLAR TERM JOURNAL</view>
+    <view class="hb-title">我的节气手账</view>
+    <view class="hb-sub">— 顺时而记，日日是好日 —</view>
+  </view>
+
+  <view class="hb-stats card">
+    <view class="hb-stat">
+      <view class="hb-num">{{stats.total}}</view>
+      <view class="hb-label">累计签到</view>
+    </view>
+    <view class="hb-divider"></view>
+    <view class="hb-stat">
+      <view class="hb-num">{{stats.streak}}</view>
+      <view class="hb-label">连续签到</view>
+    </view>
+    <view class="hb-divider"></view>
+    <view class="hb-stat">
+      <view class="hb-num">{{stats.favoriteCount}}</view>
+      <view class="hb-label">收藏</view>
+    </view>
+  </view>
+
+  <view class="sign-card card">
+    <view class="sign-left">
+      <view class="sign-title">{{signedToday ? '今日已签到' : '今日还没有签到'}}</view>
+      <view class="sign-sub">{{todayText}} · 当前节气「{{term.name}}」</view>
+    </view>
+    <view class="sign-btn {{signedToday ? 'done' : ''}}" bindtap="onSign">{{signedToday ? '已签到 ✓' : '签到'}}</view>
+  </view>
+
+  <view class="section">
+    <view class="cal card">
+      <view class="cal-head">
+        <view class="cal-nav" bindtap="prevMonth">‹</view>
+        <view class="cal-title">{{cal.title}}</view>
+        <view class="cal-nav" bindtap="nextMonth">›</view>
+      </view>
+      <view class="cal-week">
+        <view class="cal-wd" wx:for="{{weekdays}}" wx:key="*this">{{item}}</view>
+      </view>
+      <view class="cal-grid">
+        <view class="cal-cell" wx:for="{{cal.cells}}" wx:key="key">
+          <block wx:if="{{!item.empty}}">
+            <view class="cal-day {{item.isToday ? 'cal-today' : ''}} {{item.hasSign ? 'cal-has' : ''}}">{{item.day}}</view>
+          </block>
+        </view>
+      </view>
+      <view class="cal-foot"><text class="cal-dot">●</text> 朱红代表当天已签到</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <view class="section-title">收藏的节气</view>
+      <view class="section-more" bindtap="goList">全部节气 ›</view>
+    </view>
+    <view class="fav-terms" wx:if="{{favTerms.length > 0}}">
+      <view class="fav-term" wx:for="{{favTerms}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}" style="background: {{item.gradient}}">
+        <view class="fav-term-name">{{item.name}}</view>
+        <view class="fav-term-date">{{item.dateLabel}}</view>
+        <view class="fav-term-stamp" style="background: {{item.accent}}">{{item.seal}}</view>
+      </view>
+    </view>
+    <view class="empty card" wx:else>
+      <view class="empty-char">卷</view>
+      <view class="empty-title">还没有收藏的节气</view>
+      <view class="empty-sub">在节气详情页点「收藏节气」就会出现在这里</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <view class="section-title">收藏的诗句</view>
+    </view>
+    <view class="fav-poem card" wx:for="{{favPoems}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <view class="fav-poem-text">{{item.poem.text}}</view>
+      <view class="fav-poem-meta">{{item.name}} · {{item.poem.author}}《{{item.poem.title}}》</view>
+    </view>
+    <view class="empty card" wx:if="{{favPoems.length === 0}}">
+      <view class="empty-char">诗</view>
+      <view class="empty-title">还没有收藏的诗句</view>
+      <view class="empty-sub">在节气详情页的诗词卡片上点「收藏诗句」即可</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="poster-entry card" bindtap="goPoster">
+      <view>
+        <view class="poster-title">生成今日节气海报</view>
+        <view class="poster-sub">把「{{term.name}}」装进画里，保存到相册</view>
+      </view>
+      <view class="poster-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="foot-note">— 手账只保存在本机 —</view>
+  <view class="bottom-space"></view>
+</view>

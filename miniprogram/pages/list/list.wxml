@@ -1,0 +1,24 @@
+<view class="page list-page">
+  <view class="list-header">
+    <view class="list-eyebrow">THE 24 SOLAR TERMS</view>
+    <view class="list-title">二十四节气</view>
+    <view class="list-sub">春生 · 夏长 · 秋收 · 冬藏</view>
+  </view>
+
+  <scroll-view scroll-x class="season-scroll" enhanced show-scrollbar="{{false}}">
+    <view class="season-chips">
+      <view class="season-chip {{activeSeason === item ? 'chip-on' : ''}}" wx:for="{{seasons}}" wx:key="*this" bindtap="onSeason" data-season="{{item}}">{{item}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="term-grid">
+    <view class="term-tile {{item.isCurrent ? 'term-current' : ''}}" wx:for="{{list}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}" style="background: {{item.gradient}}">
+      <view class="term-current-badge" wx:if="{{item.isCurrent}}">今日</view>
+      <view class="term-char">{{item.name}}</view>
+      <view class="term-date">{{item.dateLabel}}</view>
+      <view class="term-stamp" style="background: {{item.accent}}">{{item.seal}}</view>
+    </view>
+  </view>
+
+  <view class="list-foot">— 一岁四时 · 二十四气 —</view>
+</view>

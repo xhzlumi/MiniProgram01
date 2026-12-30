@@ -1,27 +1,101 @@
-<!--index.wxml-->
-<scroll-view class="scrollarea" scroll-y type="list">
-  <view class="container">
-    <view class="userinfo">
-      <block wx:if="{{canIUseNicknameComp && !hasUserInfo}}">
-        <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
-          <image class="avatar" src="{{userInfo.avatarUrl}}"></image>
-        </button>
-        <view class="nickname-wrapper">
-          <text class="nickname-label">昵称</text>
-          <input type="nickname" class="nickname-input" placeholder="请输入昵称" bind:change="onInputChange" />
-        </view>
-      </block>
-      <block wx:elif="{{!hasUserInfo}}">
-        <button wx:if="{{canIUseGetUserProfile}}" bindtap="getUserProfile"> 获取头像昵称 </button>
-        <view wx:else> 请使用2.10.4及以上版本基础库 </view>
-      </block>
-      <block wx:else>
-        <image bindtap="bindViewTap" class="userinfo-avatar" src="{{userInfo.avatarUrl}}" mode="cover"></image>
-        <text class="userinfo-nickname">{{userInfo.nickName}}</text>
-      </block>
+<view class="page">
+  <view class="hero" style="background: {{term.gradient}}">
+    <view class="hero-top">
+      <view class="hero-eyebrow"><text class="hero-dot"></text>今日节气 · {{todayText}}</view>
+      <view class="hero-season">{{orderText}}</view>
     </view>
-    <view class="usermotto">
-      <text class="user-motto">{{motto}}</text>
+
+    <view class="hero-main">
+      <view class="hero-left">
+        <view class="hero-name">{{term.name}}</view>
+        <view class="hero-date">{{term.month}} 月 {{term.day}} 日 · {{term.season}}季</view>
+        <view class="hero-tagline">{{term.tagline}}</view>
+      </view>
+      <view class="hero-seal" style="background: {{term.accent}}">
+        <text class="seal-char">{{term.seal}}</text>
+        <text class="seal-sub">节气</text>
+      </view>
+    </view>
+
+    <view class="hero-divider"></view>
+
+    <view class="hero-foot">
+      <view class="next-info">
+        <view class="next-label">下一个节气</view>
+        <view class="next-name">{{next.name}} · {{countdown}} 天后</view>
+      </view>
+      <view class="sign-btn {{signedToday ? 'is-signed' : ''}}" bindtap="onSign">{{signedToday ? '今日已签到 ✓' : '今日签到'}}</view>
     </view>
   </view>
-</scroll-view>
+
+  <view class="stats-row card">
+    <view class="stat-item" bindtap="goHandbook">
+      <view class="stat-num">{{stats.total}}</view>
+      <view class="stat-label">累计签到</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item" bindtap="goHandbook">
+      <view class="stat-num">{{stats.streak}}</view>
+      <view class="stat-label">连续签到</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item" bindtap="goHandbook">
+      <view class="stat-num">{{stats.favorites}}</view>
+      <view class="stat-label">我的收藏</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <view>
+        <view class="section-title">今日三候</view>
+        <view class="section-sub">古人以五日为一候，三候成一气</view>
+      </view>
+      <view class="section-mark">候</view>
+    </view>
+    <view class="hou-row">
+      <view class="hou-item card" wx:for="{{houList}}" wx:key="label">
+        <view class="hou-label">{{item.label}}</view>
+        <view class="hou-text">{{item.text}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <view class="section-title">今日诗词</view>
+      <view class="section-mark">诗</view>
+    </view>
+    <view class="poem-card card" bindtap="goDetail">
+      <view class="poem-quote">“</view>
+      <view class="poem-text">{{term.poem.text}}</view>
+      <view class="poem-meta">—— {{term.poem.author}}《{{term.poem.title}}》</view>
+      <view class="poem-more">走进{{term.name}} ›</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <view class="section-title">时令习俗</view>
+      <view class="section-mark">俗</view>
+    </view>
+    <view class="custom-tags">
+      <view class="custom-tag" wx:for="{{term.customs}}" wx:key="*this">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="entry-row">
+    <view class="entry-card card" bindtap="goList">
+      <view class="entry-icon">廿四</view>
+      <view class="entry-title">二十四节气</view>
+      <view class="entry-sub">看遍四季流转</view>
+    </view>
+    <view class="entry-card card" bindtap="goHandbook">
+      <view class="entry-icon">手账</view>
+      <view class="entry-title">我的节气手账</view>
+      <view class="entry-sub">日历 · 收藏 · 海报</view>
+    </view>
+  </view>
+
+  <view class="foot-note">— 顺时而居 · 与节气同行 —</view>
+</view>

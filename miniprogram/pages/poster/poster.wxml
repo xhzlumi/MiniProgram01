@@ -1,0 +1,17 @@
+<view class="poster-page" wx:if="{{term}}">
+  <view class="poster-head">
+    <view class="poster-eyebrow">SOLAR TERM POSTER</view>
+    <view class="poster-title">{{term.name}} · 节气海报</view>
+  </view>
+
+  <view class="canvas-wrap">
+    <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
+  </view>
+
+  <view class="poster-tip">保存图片，即可分享给朋友</view>
+
+  <view class="poster-actions">
+    <view class="pbtn ghost" bindtap="goBack">返回</view>
+    <view class="pbtn primary" bindtap="onSave">保存到相册</view>
+  </view>
+</view>

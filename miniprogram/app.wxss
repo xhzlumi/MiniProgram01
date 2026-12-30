@@ -1,10 +1,166 @@
-/**app.wxss**/
-.container {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 200rpx 0;
+page {
+  background: #f4ede0;
+  color: #2c2a25;
+  font-family: "Songti SC", "STSong", "SimSun", "KaiTi", "STKaiti", serif;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+view,
+text,
+input,
+scroll-view,
+button {
   box-sizing: border-box;
-} 
+}
+
+.page {
+  min-height: 100vh;
+  padding-bottom: 20rpx;
+}
+
+.card {
+  background: #fbf7ee;
+  border: 1rpx solid rgba(130, 100, 60, 0.16);
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 26rpx rgba(90, 60, 30, 0.07);
+}
+
+.section {
+  padding: 0 32rpx;
+  margin-top: 48rpx;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 22rpx;
+}
+
+.section-title {
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+  font-size: 38rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  color: #2c2a25;
+}
+
+.section-sub {
+  font-size: 22rpx;
+  color: #948b7a;
+  margin-top: 6rpx;
+  letter-spacing: 1rpx;
+}
+
+.section-mark {
+  width: 48rpx;
+  height: 48rpx;
+  border: 2rpx solid #b4432e;
+  border-radius: 8rpx;
+  color: #b4432e;
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-4deg);
+  opacity: 0.85;
+}
+
+.section-more {
+  font-size: 24rpx;
+  color: #b4432e;
+  letter-spacing: 1rpx;
+}
+
+.empty {
+  padding: 60rpx 40rpx;
+  text-align: center;
+}
+
+.empty-char {
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 72rpx;
+  color: #c9bfa9;
+}
+
+.empty-title {
+  font-size: 28rpx;
+  color: #6f685a;
+  margin-top: 12rpx;
+}
+
+.empty-sub {
+  font-size: 23rpx;
+  color: #a39a89;
+  margin-top: 8rpx;
+}
+
+.bottom-space {
+  height: 60rpx;
+}
+
+.poem-card {
+  position: relative;
+  padding: 40rpx 36rpx 34rpx;
+  overflow: hidden;
+}
+
+.poem-card::before {
+  content: "";
+  position: absolute;
+  left: 28rpx;
+  top: 44rpx;
+  bottom: 44rpx;
+  width: 4rpx;
+  background: #b4432e;
+  opacity: 0.7;
+  border-radius: 2rpx;
+}
+
+.poem-quote {
+  position: absolute;
+  right: 30rpx;
+  top: 10rpx;
+  font-family: Georgia, serif;
+  font-size: 120rpx;
+  color: rgba(180, 67, 46, 0.12);
+  line-height: 1;
+}
+
+.poem-text {
+  position: relative;
+  padding-left: 24rpx;
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", serif;
+  font-size: 34rpx;
+  line-height: 1.8;
+  color: #2c2a25;
+  letter-spacing: 1rpx;
+}
+
+.poem-meta {
+  position: relative;
+  padding-left: 24rpx;
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  color: #8c8473;
+  text-align: right;
+}
+
+.custom-tags {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.custom-tag {
+  padding: 12rpx 30rpx;
+  margin: 0 16rpx 16rpx 0;
+  border-radius: 999rpx;
+  background: rgba(180, 67, 46, 0.07);
+  border: 1rpx solid rgba(180, 67, 46, 0.2);
+  color: #8f3d2a;
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 27rpx;
+  letter-spacing: 2rpx;
+}

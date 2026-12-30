@@ -1,0 +1,208 @@
+.detail-page {
+  min-height: 100vh;
+  padding-bottom: 160rpx;
+}
+
+.cover {
+  padding: 34rpx 40rpx 64rpx;
+  border-radius: 0 0 40rpx 40rpx;
+  border-bottom: 1rpx solid rgba(130, 100, 60, 0.16);
+}
+
+.cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cover-eyebrow {
+  font-size: 24rpx;
+  color: #7d715d;
+  letter-spacing: 3rpx;
+}
+
+.fav-term {
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  background: rgba(251, 247, 238, 0.72);
+  border: 1rpx solid rgba(130, 100, 60, 0.2);
+  color: #6f685a;
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.fav-term.on {
+  color: #b4432e;
+  font-weight: 700;
+  border-color: rgba(180, 67, 46, 0.35);
+}
+
+.cover-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 44rpx;
+}
+
+.cover-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.cover-name {
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+  font-size: 136rpx;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 8rpx;
+  color: #2c2a25;
+}
+
+.cover-date {
+  font-size: 26rpx;
+  color: #8c8473;
+  margin-top: 16rpx;
+  letter-spacing: 2rpx;
+}
+
+.cover-tagline {
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", serif;
+  font-size: 36rpx;
+  color: #4a4336;
+  margin-top: 14rpx;
+  letter-spacing: 3rpx;
+}
+
+.cover-seal {
+  width: 150rpx;
+  height: 190rpx;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 20rpx;
+  transform: rotate(3deg);
+  box-shadow: 0 10rpx 24rpx rgba(60, 40, 20, 0.22), inset 0 0 0 4rpx rgba(251, 243, 230, 0.3);
+}
+
+.cover-seal-char {
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", serif;
+  font-size: 78rpx;
+  font-weight: 700;
+  color: #fbf3e6;
+  line-height: 1.1;
+}
+
+.cover-seal-sub {
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 23rpx;
+  color: rgba(251, 243, 230, 0.9);
+  letter-spacing: 5rpx;
+  margin-top: 4rpx;
+  padding-left: 5rpx;
+}
+
+.body {
+  padding-top: 10rpx;
+}
+
+.desc {
+  font-size: 30rpx;
+  line-height: 1.9;
+  color: #3f3a31;
+  letter-spacing: 1rpx;
+  padding: 0 4rpx;
+}
+
+.hou-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.hou-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 28rpx;
+  margin-bottom: 16rpx;
+}
+
+.hou-label {
+  width: 110rpx;
+  flex-shrink: 0;
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", serif;
+  font-size: 28rpx;
+  color: #b4432e;
+  letter-spacing: 2rpx;
+  border-right: 1rpx solid rgba(130, 100, 60, 0.2);
+}
+
+.hou-text {
+  flex: 1;
+  padding-left: 28rpx;
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", serif;
+  font-size: 33rpx;
+  color: #2c2a25;
+  letter-spacing: 2rpx;
+}
+
+.poem-fav {
+  position: relative;
+  margin-top: 22rpx;
+  text-align: right;
+  font-size: 24rpx;
+  color: #8c8473;
+  letter-spacing: 1rpx;
+}
+
+.poem-fav.on {
+  color: #b4432e;
+  font-weight: 700;
+}
+
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  padding: 18rpx 32rpx;
+  padding-bottom: calc(18rpx + env(safe-area-inset-bottom));
+  background: rgba(244, 237, 224, 0.97);
+  box-shadow: 0 -8rpx 28rpx rgba(90, 60, 30, 0.08);
+}
+
+.action-btn {
+  height: 92rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", serif;
+  font-size: 30rpx;
+  letter-spacing: 3rpx;
+}
+
+.action-btn.ghost {
+  width: 240rpx;
+  margin-right: 20rpx;
+  background: #fbf7ee;
+  border: 1rpx solid rgba(130, 100, 60, 0.25);
+  color: #8f3d2a;
+  flex-shrink: 0;
+}
+
+.action-btn.primary {
+  flex: 1;
+  background: #2c2a25;
+  color: #fbf3e6;
+  box-shadow: 0 8rpx 20rpx rgba(44, 42, 37, 0.22);
+}
+
+.action-btn.primary.on {
+  background: #b4432e;
+  box-shadow: 0 8rpx 20rpx rgba(180, 67, 46, 0.24);
+}

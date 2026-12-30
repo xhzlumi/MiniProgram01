@@ -1,0 +1,75 @@
+<view class="detail-page" wx:if="{{term}}">
+  <view class="cover" style="background: {{term.gradient}}">
+    <view class="cover-top">
+      <view class="cover-eyebrow">{{term.season}} · 第 {{term.order}} 个节气</view>
+      <view class="fav-term {{isFavTerm ? 'on' : ''}}" bindtap="onFavTerm">{{isFavTerm ? '♥ 已收藏' : '♡ 收藏节气'}}</view>
+    </view>
+    <view class="cover-main">
+      <view class="cover-text">
+        <view class="cover-name">{{term.name}}</view>
+        <view class="cover-date">{{term.month}} 月 {{term.day}} 日</view>
+        <view class="cover-tagline">{{term.tagline}}</view>
+      </view>
+      <view class="cover-seal" style="background: {{term.accent}}">
+        <text class="cover-seal-char">{{term.seal}}</text>
+        <text class="cover-seal-sub">节气</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="body">
+    <view class="section">
+      <view class="section-head">
+        <view class="section-title">节气释义</view>
+        <view class="section-mark">释</view>
+      </view>
+      <view class="desc">{{term.desc}}</view>
+    </view>
+
+    <view class="section">
+      <view class="section-head">
+        <view>
+          <view class="section-title">三候</view>
+          <view class="section-sub">古人以五日为一候</view>
+        </view>
+        <view class="section-mark">候</view>
+      </view>
+      <view class="hou-list">
+        <view class="hou-row card" wx:for="{{houList}}" wx:key="label">
+          <view class="hou-label">{{item.label}}</view>
+          <view class="hou-text">{{item.text}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-head">
+        <view class="section-title">时令习俗</view>
+        <view class="section-mark">俗</view>
+      </view>
+      <view class="custom-tags">
+        <view class="custom-tag" wx:for="{{term.customs}}" wx:key="*this">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-head">
+        <view class="section-title">节气诗词</view>
+        <view class="section-mark">诗</view>
+      </view>
+      <view class="poem-card card">
+        <view class="poem-quote">“</view>
+        <view class="poem-text">{{term.poem.text}}</view>
+        <view class="poem-meta">—— {{term.poem.author}}《{{term.poem.title}}》</view>
+        <view class="poem-fav {{isFavPoem ? 'on' : ''}}" bindtap="onFavPoem">{{isFavPoem ? '♥ 已收藏诗句' : '♡ 收藏诗句'}}</view>
+      </view>
+    </view>
+
+    <view class="bottom-space"></view>
+  </view>
+
+  <view class="action-bar">
+    <view class="action-btn ghost" bindtap="goPoster">生成海报</view>
+    <view class="action-btn primary {{isFavTerm ? 'on' : ''}}" bindtap="onFavTerm">{{isFavTerm ? '已收藏节气' : '收藏这个节气'}}</view>
+  </view>
+</view>

@@ -1,14 +1,40 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/logs/logs"
+    "pages/list/list",
+    "pages/detail/detail",
+    "pages/handbook/handbook",
+    "pages/poster/poster"
   ],
   "window": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "Weixin",
-    "navigationBarBackgroundColor": "#ffffff"
+    "navigationBarTitleText": "节气手账",
+    "navigationBarBackgroundColor": "#F4EDE0",
+    "backgroundColor": "#F4EDE0",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#9A9080",
+    "selectedColor": "#B4432E",
+    "backgroundColor": "#FBF7EE",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "今日"
+      },
+      {
+        "pagePath": "pages/list/list",
+        "text": "节气"
+      },
+      {
+        "pagePath": "pages/handbook/handbook",
+        "text": "手账"
+      }
+    ]
   },
   "style": "v2",
-  "componentFramework": "glass-easel",
-  "lazyCodeLoading": "requiredComponents"
+  "renderer": "webview",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
 }
