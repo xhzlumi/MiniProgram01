@@ -126,5 +126,8 @@
 | [29-wishlist-grouped-route.png](./screenshots/29-wishlist-grouped-route.png) | 想去清单真实收藏上海 3 个地点（武康路、豫园、外滩）：3 个想去 / 1 座城市 / 1 个已打卡，半日路线 3 站 直线约 7.1 km（外滩→豫园 1.4 km→武康路 5.7 km） |
 | [30-wishlist-city-sort.png](./screenshots/30-wishlist-city-sort.png) | 切换“按城市”后：地点按数据顺序（外滩、豫园、武康路），半日路线保持不变 |
 | [31-wishlist-after-remove.png](./screenshots/31-wishlist-after-remove.png) | 点心形移除武康路后：toast“已从想去清单移除”，汇总变为 2 个想去 / 1 座城市 / 1 个已打卡，半日路线重算为 2 站 直线约 1.4 km 并完整显示口径说明 |
+| [32-mine-report-entry.png](./screenshots/32-mine-report-entry.png) | S6-C（F7）实测：“我的”页“想去清单”下方新增“漫步报告 · 月度/年度足迹、热力图与城市分布”入口卡 |
+| [33-report-month.png](./screenshots/33-report-month.png) | 本月报告实测：2026年12月，1 次打卡 / 1 个地点 / 1 座城市 / 1 个省份；2026.12 月历热力图（30 日今天 1 级高亮）；城市分布 上海 1 次 · 1 个地点 · 100% |
+| [34-report-year.png](./screenshots/34-report-year.png) | 今年报告实测：2026年，1 次打卡 / 1 地点 / 1 城 / 1 省；1月–12月 年度热力图，12 月行 30 日今天描边高亮（城市分布卡在首屏底部，未滚动到） |
 
 未验证项（如实记录）：尚未做真机预览；非法地点 id 页面通过代码审查但未在模拟器手动触发；连续天数跨天分支通过代码/用例审查而非真实隔天设备测试。答辩前建议在真机上完整走一遍主流程。

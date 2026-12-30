@@ -92,6 +92,15 @@
     <view class="wishlist-arrow">›</view>
   </view>
 
+  <view class="report-entry" bindtap="onGoReport" hover-class="btn-hover">
+    <view class="report-entry-mark serif">报</view>
+    <view class="report-entry-copy">
+      <view class="report-entry-title serif">漫步报告</view>
+      <view class="report-entry-sub">月度/年度足迹、热力图与城市分布</view>
+    </view>
+    <view class="report-entry-arrow">›</view>
+  </view>
+
   <view class="total-checkins">
     <view class="total-line"></view>
     <text class="total-text">累计打卡 {{stats.totalCheckinCount}} 次</text>

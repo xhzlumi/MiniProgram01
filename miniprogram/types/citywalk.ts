@@ -214,6 +214,101 @@ export interface WishlistSummary {
   checkedCount: number
 }
 
+/* -------------------- 漫步报告与热力图（成员 B · F7） -------------------- */
+
+/** 报告周期：month = 本月；year = 今年 */
+export type ReportPeriod = 'month' | 'year'
+
+/** 热力图的一天（月历格与年度行共用） */
+export interface ReportHeatDay {
+  /** YYYY-MM-DD */
+  date: string
+  /** 当月第几天（1–31） */
+  day: number
+  /** 当天打卡次数（只统计区间内有效地点的记录） */
+  count: number
+  /** 热力等级：0 无打卡；1–4 为当天打卡次数（≥4 记 4） */
+  level: number
+  /** 是否为今天（本地日期） */
+  isToday: boolean
+}
+
+/** 月历热力图的一个格子（含每月 1 号前的空白占位） */
+export interface ReportHeatCell {
+  /** 单元格唯一 key：日期或 blank-序号 */
+  key: string
+  /** 是否为月初空白占位（不渲染日期） */
+  blank: boolean
+  day: number
+  count: number
+  level: number
+  isToday: boolean
+}
+
+/** 月度热力图（周一开头，按周排列） */
+export interface ReportMonthHeat {
+  /** 如 2026.12 */
+  label: string
+  /** 1 号前的空白格数（0–6） */
+  offset: number
+  /** 空白占位 + 当月每一天 */
+  cells: ReportHeatCell[]
+}
+
+/** 年度热力图的一个月份行（1 日至当月最后一日） */
+export interface ReportYearMonth {
+  month: number
+  /** 如 12月 */
+  label: string
+  days: ReportHeatDay[]
+  /** 该月区间内打卡次数 */
+  count: number
+}
+
+/** 城市分布的一项 */
+export interface ReportCityShare {
+  cityId: string
+  cityName: string
+  provinceName: string
+  /** 区间内去过的不同地点数 */
+  spotCount: number
+  /** 区间内打卡次数 */
+  checkinCount: number
+  /** 占区间总打卡次数的百分比（0–100 整数） */
+  percent: number
+  /** 条形宽度百分比：以打卡次数最多的城市为 100，其余城市最少 8 */
+  barPercent: number
+}
+
+/** 漫步报告视图模型（F7：月度/年度报告，全部由本地打卡记录实时推导） */
+export interface WalkReport {
+  period: ReportPeriod
+  /** 区间标题，如 2026年12月 / 2026年 */
+  title: string
+  /** 区间说明，如 12月1日 – 12月31日 / 1月1日 – 12月31日 */
+  rangeText: string
+  /** 区间内打卡次数 */
+  checkinCount: number
+  /** 区间内去过的不同地点数 */
+  spotCount: number
+  /** 区间内去过的城市数 */
+  cityCount: number
+  /** 区间内去过的省级行政区数 */
+  provinceCount: number
+  /** 区间内有打卡记录的天数 */
+  activeDayCount: number
+  /** 单日最多打卡次数 */
+  maxDailyCount: number
+  /** 月度热力图；period=year 时为 null */
+  monthHeat: ReportMonthHeat | null
+  /** 年度热力图（12 个月份行）；period=month 时为空数组 */
+  yearMonths: ReportYearMonth[]
+  /** 城市分布（按打卡次数、地点数、数据顺序排序） */
+  cities: ReportCityShare[]
+  /** 区间内是否有打卡记录（页面据此显示空状态） */
+  hasCheckins: boolean
+}
+
 /** 地图坐标点 */
 export interface MapPoint {
   latitude: number

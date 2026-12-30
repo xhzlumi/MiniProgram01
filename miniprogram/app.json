@@ -8,7 +8,8 @@
     "pages/regions/regions",
     "pages/poster/poster",
     "pages/passport/passport",
-    "pages/wishlist/wishlist"
+    "pages/wishlist/wishlist",
+    "pages/report/report"
   ],
   "window": {
     "navigationBarTextStyle": "black",
