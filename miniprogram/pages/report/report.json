@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state",
+    "section-head": "/components/section-head/section-head"
+  },
+  "navigationBarTitleText": "漫步报告"
+}

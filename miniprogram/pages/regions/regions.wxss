@@ -1,0 +1,538 @@
+.regions-page {
+  padding-top: 30rpx;
+}
+
+.regions-hero {
+  position: relative;
+  padding: 0 4rpx;
+}
+
+.regions-title {
+  margin-top: 10rpx;
+  padding-right: 110rpx;
+  font-size: 64rpx;
+  line-height: 1.15;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 4rpx;
+}
+
+.regions-sub {
+  margin-top: 14rpx;
+  font-size: 26rpx;
+  line-height: 1.65;
+  color: #52645E;
+  letter-spacing: 1rpx;
+}
+
+.regions-pin {
+  position: absolute;
+  right: 10rpx;
+  top: 6rpx;
+  width: 64rpx;
+  height: 84rpx;
+  transform: rotate(8deg);
+  opacity: 0.92;
+}
+
+/* ---------- 热门城市 ---------- */
+.hot-section {
+  margin-top: 30rpx;
+  padding: 26rpx 0 22rpx 28rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 32rpx;
+  background: #FFFDF8;
+  box-shadow: 0 14rpx 34rpx rgba(34, 59, 52, 0.06);
+}
+
+.hot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 28rpx;
+}
+
+.hot-title {
+  font-size: 32rpx;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.hot-legend {
+  display: flex;
+  align-items: center;
+  font-size: 20rpx;
+  line-height: 1.4;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+}
+
+.legend-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 8rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-dot--spot {
+  background: #C8603F;
+}
+
+.hot-scroll {
+  width: 100%;
+  margin-top: 18rpx;
+  white-space: nowrap;
+}
+
+.hot-row {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 28rpx;
+}
+
+.hot-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 80rpx;
+  margin-right: 14rpx;
+  padding: 0 28rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 999rpx;
+  background: #FBF6EC;
+  color: #52645E;
+  font-size: 26rpx;
+  letter-spacing: 1rpx;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+
+.hot-chip--active {
+  border-color: #223B34;
+  background: #223B34;
+  color: #FFFDF8;
+  font-weight: 600;
+  box-shadow: 0 10rpx 20rpx rgba(34, 59, 52, 0.16);
+}
+
+.hot-chip-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-left: 10rpx;
+  border-radius: 50%;
+  background: #C8603F;
+}
+
+.hot-chip--active .hot-chip-dot {
+  background: #F0CB84;
+}
+
+.chip-hover {
+  opacity: 0.84;
+  transform: scale(0.97);
+}
+
+/* ---------- 步骤卡片 ---------- */
+.step-card {
+  margin-top: 24rpx;
+  padding: 28rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 32rpx;
+  background: #FFFDF8;
+  box-shadow: 0 14rpx 34rpx rgba(34, 59, 52, 0.06);
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+}
+
+.step-num {
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #223B34;
+  color: #F6F1E7;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.step-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.step-title {
+  font-size: 32rpx;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.step-hint {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+}
+
+/* ---------- 大区标签 ---------- */
+.region-scroll {
+  width: 100%;
+  margin-top: 20rpx;
+  white-space: nowrap;
+}
+
+.region-row {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 8rpx;
+}
+
+.region-tab {
+  display: inline-flex;
+  align-items: center;
+  height: 80rpx;
+  margin-right: 14rpx;
+  padding: 0 26rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 999rpx;
+  background: #FBF6EC;
+  color: #52645E;
+  font-size: 25rpx;
+  letter-spacing: 1rpx;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+
+.region-tab--active {
+  border-color: #C8603F;
+  background: #C8603F;
+  color: #FFFDF8;
+  font-weight: 600;
+  box-shadow: 0 8rpx 18rpx rgba(200, 96, 63, 0.22);
+}
+
+/* ---------- 省份网格 ---------- */
+.province-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 16rpx -8rpx 0;
+}
+
+.province-chip {
+  width: calc((100% - 48rpx) / 3);
+  height: 88rpx;
+  margin: 0 8rpx 16rpx;
+  padding: 0 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #EFE7D9;
+  border-radius: 22rpx;
+  background: #FBF6EC;
+  color: #3F4F49;
+  font-size: 27rpx;
+  letter-spacing: 1rpx;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+
+.province-chip--active {
+  border-color: #223B34;
+  background: #223B34;
+  color: #FFFDF8;
+  font-weight: 600;
+  box-shadow: 0 10rpx 20rpx rgba(34, 59, 52, 0.16);
+}
+
+.province-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.province-count {
+  min-width: 34rpx;
+  height: 32rpx;
+  margin-left: 8rpx;
+  padding: 0 8rpx;
+  flex-shrink: 0;
+  border-radius: 999rpx;
+  background: #F0E3CF;
+  color: #9A5B3B;
+  font-size: 20rpx;
+  line-height: 32rpx;
+  text-align: center;
+}
+
+.province-chip--active .province-count {
+  background: rgba(246, 241, 231, 0.18);
+  color: #F0CB84;
+}
+
+.step-note {
+  display: flex;
+  align-items: center;
+  margin-top: 2rpx;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: #9A9281;
+  letter-spacing: 1rpx;
+}
+
+/* ---------- 城市标签 ---------- */
+.city-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 18rpx -6rpx 0;
+}
+
+.city-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 80rpx;
+  margin: 0 6rpx 14rpx;
+  padding: 0 22rpx;
+  border: 2rpx solid #EFE7D9;
+  border-radius: 999rpx;
+  background: #FBF6EC;
+  color: #3F4F49;
+  font-size: 26rpx;
+  letter-spacing: 1rpx;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+
+.city-chip--active {
+  border-color: #223B34;
+  background: #223B34;
+  color: #FFFDF8;
+  font-weight: 600;
+  box-shadow: 0 10rpx 20rpx rgba(34, 59, 52, 0.16);
+}
+
+.city-badge {
+  margin-left: 8rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  background: #F0E3CF;
+  color: #8A6A3E;
+  font-size: 19rpx;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.city-chip--active .city-badge {
+  background: rgba(246, 241, 231, 0.16);
+  color: #F0CB84;
+}
+
+.city-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-left: 10rpx;
+  border-radius: 50%;
+  background: #C8603F;
+}
+
+.city-chip--active .city-dot {
+  background: #F0CB84;
+}
+
+.step-placeholder {
+  margin-top: 20rpx;
+  padding: 28rpx 24rpx;
+  border: 2rpx dashed #E0D5C0;
+  border-radius: 22rpx;
+  background: #FBF6EC;
+  color: #8D8A7C;
+  font-size: 24rpx;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* ---------- 直辖市 / 特别行政区说明 ---------- */
+.single-note {
+  display: flex;
+  align-items: center;
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 28rpx;
+  background: #FFFDF8;
+}
+
+.single-mark {
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx dashed #C8603F;
+  border-radius: 50%;
+  color: #C8603F;
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.single-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.single-title {
+  font-size: 26rpx;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.single-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+}
+
+/* ---------- 选中城市的结果 ---------- */
+.result-section {
+  margin-top: 44rpx;
+}
+
+.result-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.result-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.result-title {
+  margin-top: 8rpx;
+  font-size: 46rpx;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 2rpx;
+}
+
+.result-change {
+  display: flex;
+  align-items: center;
+  height: 80rpx;
+  padding-left: 24rpx;
+  flex-shrink: 0;
+  color: #52645E;
+  font-size: 23rpx;
+  letter-spacing: 1rpx;
+}
+
+.result-change-arrow {
+  margin-left: 8rpx;
+  color: #C8603F;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30rpx;
+  line-height: 1;
+}
+
+.result-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+}
+
+.result-all {
+  display: flex;
+  align-items: center;
+  height: 80rpx;
+  padding-left: 20rpx;
+  flex-shrink: 0;
+  color: #52645E;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+}
+
+.result-all-arrow {
+  margin-left: 8rpx;
+  color: #C8603F;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26rpx;
+  line-height: 1;
+}
+
+.result-list {
+  margin-top: 24rpx;
+}
+
+.region-empty {
+  margin-top: 24rpx;
+  padding: 56rpx 36rpx 48rpx;
+  border: 2rpx dashed #E0D5C0;
+  border-radius: 32rpx;
+  background: #FFFDF8;
+  text-align: center;
+}
+
+.region-empty .empty-mark {
+  margin-bottom: 22rpx;
+}
+
+.region-empty .empty-title {
+  font-size: 34rpx;
+}
+
+.suggest-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 26rpx -6rpx 0;
+}
+
+.suggest-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 80rpx;
+  margin: 0 6rpx 14rpx;
+  padding: 0 26rpx;
+  border-radius: 999rpx;
+  background: #223B34;
+  color: #FFFDF8;
+  font-size: 25rpx;
+  letter-spacing: 1rpx;
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.suggest-badge {
+  margin-left: 8rpx;
+  color: #F0CB84;
+  font-size: 19rpx;
+}
+
+.regions-foot {
+  margin-top: 40rpx;
+  text-align: center;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #9A9281;
+  letter-spacing: 1rpx;
+}

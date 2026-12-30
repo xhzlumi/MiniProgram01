@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "section-head": "/components/section-head/section-head"
+  },
+  "navigationBarTitleText": "我的护照"
+}

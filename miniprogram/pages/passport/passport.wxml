@@ -1,0 +1,98 @@
+<view class="page passport-page">
+  <view class="passport-hero">
+    <view class="eyebrow">MY WANDER PASSPORT</view>
+    <view class="passport-title serif">我的护照</view>
+    <view class="passport-sub">走过的每一站，都会留在这里。</view>
+  </view>
+
+  <view class="passport-summary">
+    <view class="summary-orbit"></view>
+    <view class="summary-label">我的漫步护照</view>
+    <view class="summary-stats">
+      <view class="summary-stat">
+        <view class="summary-num">
+          <text>{{stats.visitedSpotCount}}</text>
+          <text class="summary-total">/{{stats.totalSpotCount}}</text>
+        </view>
+        <view class="summary-cap">已点亮地点</view>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-stat">
+        <view class="summary-num">
+          <text>{{stats.visitedCityCount}}</text>
+          <text class="summary-total">/{{stats.totalCityCount}}</text>
+        </view>
+        <view class="summary-cap">走过城市</view>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-stat">
+        <view class="summary-num">
+          <text>{{stats.visitedProvinceCount}}</text>
+          <text class="summary-total">/{{stats.totalProvinceCount}}</text>
+        </view>
+        <view class="summary-cap">走过省份</view>
+      </view>
+    </view>
+    <view class="summary-progress">
+      <view class="summary-track">
+        <view class="summary-fill" style="{{progressStyle}}"></view>
+      </view>
+      <view class="summary-progress-cap">已点亮 {{stats.totalSpotPercent}}% 的漫步地图</view>
+    </view>
+    <view wx:if="{{!hasVisits}}" class="summary-empty">
+      <view>还没有盖下第一枚印章，去挑一个地点开始吧。</view>
+      <view class="summary-empty-btn" bindtap="onGoList" hover-class="btn-hover">去选地点</view>
+    </view>
+  </view>
+
+  <section-head eyebrow="ACHIEVEMENTS" title="成就徽章" extra="已解锁 {{unlockedCount}} / {{badges.length}}" />
+  <view class="badge-grid">
+    <view
+      wx:for="{{badges}}"
+      wx:key="key"
+      class="badge-card {{item.unlocked ? 'badge-card--on' : ''}}"
+    >
+      <view class="badge-mark">
+        <view class="badge-mark-ring"></view>
+        <text class="badge-mark-char serif">{{item.mark}}</text>
+      </view>
+      <view class="badge-info">
+        <view class="badge-name serif">{{item.name}}</view>
+        <view class="badge-desc">{{item.description}}</view>
+        <view class="badge-progress">{{item.statusText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <section-head eyebrow="STAMP ALBUM" title="集章册" extra="点亮 {{stats.visitedSpotCount}} / {{stats.totalSpotCount}}" />
+
+  <view wx:for="{{sections}}" wx:key="cityId" class="album-card">
+    <view class="album-head">
+      <view class="album-city serif">{{item.cityName}}</view>
+      <view class="album-meta">
+        <text wx:if="{{item.provinceName}}" class="album-province">{{item.provinceName}}</text>
+        <text wx:if="{{item.provinceName}}" class="album-sep">·</text>
+        <text class="album-count">{{item.visitedCount}} / {{item.totalCount}}</text>
+      </view>
+    </view>
+    <view class="stamp-grid">
+      <view
+        wx:for="{{item.spots}}"
+        wx:for-item="stamp"
+        wx:key="id"
+        class="stamp-slot {{stamp.visited ? 'stamp-slot--on' : ''}}"
+        data-id="{{stamp.id}}"
+        bindtap="onSpotTap"
+        hover-class="stamp-hover"
+      >
+        <view class="stamp-mark">
+          <view class="stamp-ring"></view>
+          <text class="stamp-char serif">{{stamp.visited ? stamp.char : ''}}</text>
+        </view>
+        <view class="stamp-name">{{stamp.name}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="passport-foot">每一枚印章，都是一次出发。</view>
+</view>

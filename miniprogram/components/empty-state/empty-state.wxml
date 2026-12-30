@@ -1,0 +1,9 @@
+<view class="empty">
+  <view wx:if="{{mark}}" class="empty-mark">{{mark}}</view>
+  <view wx:if="{{title}}" class="empty-title">{{title}}</view>
+  <view wx:if="{{sub}}" class="empty-sub">{{sub}}</view>
+  <view wx:if="{{buttonText || secondaryText}}" class="empty-actions">
+    <view wx:if="{{buttonText}}" class="empty-btn" bindtap="onPrimaryTap" hover-class="empty-btn--hover">{{buttonText}}</view>
+    <view wx:if="{{secondaryText}}" class="empty-btn empty-btn--ghost" bindtap="onSecondaryTap" hover-class="empty-btn--hover">{{secondaryText}}</view>
+  </view>
+</view>

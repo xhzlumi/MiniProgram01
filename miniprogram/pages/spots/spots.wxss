@@ -40,17 +40,175 @@
   color: #C9BBA2;
 }
 
+/* ---------- 省/市范围条 ---------- */
+.scope-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 26rpx;
+  padding: 20rpx 20rpx 20rpx 26rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 28rpx;
+  background: #FFFDF8;
+  box-shadow: 0 12rpx 30rpx rgba(34, 59, 52, 0.05);
+}
+
+.scope-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.scope-label {
+  font-size: 20rpx;
+  line-height: 1.4;
+  color: #8D8A7C;
+  letter-spacing: 2rpx;
+}
+
+.scope-path {
+  display: flex;
+  align-items: baseline;
+  margin-top: 8rpx;
+  font-size: 32rpx;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.scope-province {
+  color: #52645E;
+  font-weight: 600;
+}
+
+.scope-sep {
+  margin: 0 10rpx;
+  color: #C9BBA2;
+  font-weight: 400;
+}
+
+.scope-city {
+  color: #223B34;
+}
+
+.scope-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+
+.scope-btn {
+  display: flex;
+  align-items: center;
+  height: 80rpx;
+  margin-left: 6rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  color: #52645E;
+  font-size: 23rpx;
+  letter-spacing: 1rpx;
+}
+
+.scope-btn--primary {
+  padding: 0 24rpx;
+  background: #223B34;
+  color: #FFFDF8;
+  font-weight: 600;
+  box-shadow: 0 10rpx 20rpx rgba(34, 59, 52, 0.16);
+}
+
+.scope-btn-arrow {
+  margin-left: 8rpx;
+  color: #F0CB84;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26rpx;
+  line-height: 1;
+}
+
+/* ---------- 搜索框 ---------- */
+.search-box {
+  display: flex;
+  align-items: center;
+  height: 96rpx;
+  margin-top: 20rpx;
+  padding: 0 18rpx 0 28rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 999rpx;
+  background: #FFFDF8;
+  box-shadow: 0 10rpx 26rpx rgba(34, 59, 52, 0.04);
+}
+
+.search-icon {
+  position: relative;
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+}
+
+.search-icon-ring {
+  position: absolute;
+  left: 2rpx;
+  top: 2rpx;
+  width: 24rpx;
+  height: 24rpx;
+  border: 3rpx solid #8D8A7C;
+  border-radius: 50%;
+}
+
+.search-icon-handle {
+  position: absolute;
+  right: 2rpx;
+  bottom: 4rpx;
+  width: 14rpx;
+  height: 3rpx;
+  border-radius: 3rpx;
+  background: #8D8A7C;
+  transform: rotate(45deg);
+}
+
+.search-input {
+  flex: 1;
+  height: 96rpx;
+  font-size: 26rpx;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.search-placeholder {
+  color: #A9A292;
+}
+
+.search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80rpx;
+  min-width: 80rpx;
+  margin-left: 10rpx;
+  padding: 0 20rpx;
+  flex-shrink: 0;
+  border-radius: 999rpx;
+  background: #F0E3CF;
+  color: #8A6A3E;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+}
+
+/* ---------- 状态 / 热门筛选 ---------- */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin-top: 30rpx;
+  margin-top: 22rpx;
 }
 
-.filter-chip {
+.filter-chip,
+.hot-toggle {
   display: flex;
   align-items: center;
-  height: 76rpx;
+  height: 80rpx;
   margin-right: 16rpx;
   margin-bottom: 12rpx;
   padding: 0 28rpx;
@@ -58,6 +216,8 @@
   border-radius: 999rpx;
   background: rgba(255, 253, 248, 0.72);
   color: #52645E;
+  font-size: 25rpx;
+  letter-spacing: 1rpx;
   transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
 }
 
@@ -83,6 +243,64 @@
   font-family: Georgia, "Times New Roman", serif;
   font-size: 23rpx;
   opacity: 0.58;
+}
+
+.hot-toggle-mark {
+  width: 14rpx;
+  height: 14rpx;
+  margin-right: 10rpx;
+  border-radius: 50%;
+  background: #D7A24B;
+  box-shadow: 0 0 0 6rpx rgba(215, 162, 75, 0.14);
+}
+
+.hot-toggle--active {
+  border-color: #C8603F;
+  background: #C8603F;
+  color: #FFFDF8;
+  font-weight: 600;
+  box-shadow: 0 10rpx 22rpx rgba(200, 96, 63, 0.22);
+}
+
+.hot-toggle--active .hot-toggle-mark {
+  background: #FFFDF8;
+  box-shadow: none;
+}
+
+/* ---------- 类型横向筛选 ---------- */
+.category-scroll {
+  width: 100%;
+  margin-top: 4rpx;
+  white-space: nowrap;
+}
+
+.category-row {
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 4rpx;
+}
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 80rpx;
+  margin-right: 14rpx;
+  padding: 0 26rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 999rpx;
+  background: rgba(255, 253, 248, 0.6);
+  color: #52645E;
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+
+.category-chip--active {
+  border-color: #223B34;
+  background: #223B34;
+  color: #FFFDF8;
+  font-weight: 600;
+  box-shadow: 0 10rpx 22rpx rgba(34, 59, 52, 0.16);
 }
 
 .spot-list {

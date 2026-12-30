@@ -7,6 +7,7 @@ import {
   Spot,
   SpotCardVM,
   SpotFilter,
+  SpotQuery,
   WalkStats,
 } from '../types/citywalk'
 import {
@@ -30,6 +31,7 @@ export function getCityList(spots: Spot[]): string[] {
   return cities
 }
 
+/** 判断某地点是否有至少一条有效打卡记录 */
 export function hasVisited(checkins: Checkins, spotId: string): boolean {
   return (checkins[spotId] || []).length > 0
 }
@@ -75,20 +77,38 @@ export function getCurrentStreak(dateSet: Set<string>, todayKey: string): number
   return count
 }
 
+/**
+ * 计算首页 / 我的页统计：已打卡地点、走过城市、连续天数、收藏数、总打卡次数与点亮百分比。
+ * @param checkins 本地打卡记录
+ * @param favoriteIds 本地收藏 id 数组（无效 id 会被忽略）
+ * @param spots 统计范围内的地点（全国数据时传全部 spots）
+ * @param today 计算连续天数用的“今天”，默认当前时间
+ * @param provinceTotal 统计范围内的省级行政区总数（如全国 34）；不传或 <= 0 时按 spots 中出现过的省份去重
+ * @returns 可直接 setData 的统计对象；spots 为空时各项为 0
+ */
 export function getWalkStats(
   checkins: Checkins,
   favoriteIds: string[],
   spots: Spot[],
   today: Date = new Date(),
+  provinceTotal: number = 0,
 ): WalkStats {
   const validIds = new Set<string>(spots.map(spot => spot.id))
   const visitedIds = getVisitedSpotIds(checkins, spots)
   const visitedCities = new Set<string>()
   const allCities = new Set<string>()
+  const visitedProvinces = new Set<string>()
+  const allProvinces = new Set<string>()
   for (const spot of spots) {
     allCities.add(spot.city)
+    if (spot.provinceId) {
+      allProvinces.add(spot.provinceId)
+    }
     if (visitedIds.has(spot.id)) {
       visitedCities.add(spot.city)
+      if (spot.provinceId) {
+        visitedProvinces.add(spot.provinceId)
+      }
     }
   }
   const favoriteSet = new Set<string>()
@@ -109,6 +129,8 @@ export function getWalkStats(
     totalSpotCount,
     visitedCityCount: visitedCities.size,
     totalCityCount: allCities.size,
+    visitedProvinceCount: visitedProvinces.size,
+    totalProvinceCount: provinceTotal > 0 ? provinceTotal : allProvinces.size,
     currentStreak: getCurrentStreak(dateSet, toDateKey(today)),
     favoriteCount: favoriteSet.size,
     totalCheckinCount,
@@ -150,8 +172,68 @@ export function buildSpotCards(
   return cards
 }
 
-/** 首页推荐：featured 且未打卡 -> 其他未打卡 -> 已打卡补足 */
-export function pickRecommended(spots: Spot[], checkins: Checkins, limit: number = 3): Spot[] {
+/**
+ * 按条件筛选地点（成员 B · R7），供地区页、搜索与列表筛选复用。
+ * 各条件之间是“并且”关系；未传或为空的字段不生效；不修改入参。
+ * @param spots 待筛选地点（传子集时只在该子集内筛选）
+ * @param query 筛选条件：provinceId / cityId / category / keyword / onlyHot
+ * @returns 满足条件的新数组，保持入参顺序；没有结果时返回空数组
+ */
+export function filterSpots(spots: Spot[], query: SpotQuery = {}): Spot[] {
+  const provinceId = (query.provinceId || '').trim()
+  const cityId = (query.cityId || '').trim()
+  const category = (query.category || '').trim()
+  const keyword = (query.keyword || '').trim().toLowerCase()
+  const onlyHot = query.onlyHot === true
+  return spots.filter(spot => {
+    if (provinceId && spot.provinceId !== provinceId) {
+      return false
+    }
+    if (cityId && spot.cityId !== cityId) {
+      return false
+    }
+    if (category && spot.category !== category) {
+      return false
+    }
+    if (onlyHot && spot.hot !== true) {
+      return false
+    }
+    if (keyword) {
+      const haystack = `${spot.name} ${spot.city} ${spot.district} ${spot.category} ${spot.summary} ${spot.address}`.toLowerCase()
+      if (haystack.indexOf(keyword) === -1) {
+        return false
+      }
+    }
+    return true
+  })
+}
+
+/** 首页推荐的可选策略（不传 options 时保持 v1 原有排序） */
+export interface RecommendOptions {
+  /**
+   * 是否让推荐尽量来自不同城市：
+   * 先按推荐顺序每城取 1 个，不足 limit 时再按原顺序补足；默认 false。
+   */
+  diversifyCity?: boolean
+}
+
+/**
+ * 首页推荐：featured 且未打卡 -> 其他未打卡 -> 已打卡补足。
+ * @param spots 候选地点（全国数据时传入全部 spots）
+ * @param checkins 本地打卡记录
+ * @param limit 最多返回数量，默认 3
+ * @param options 可选策略；diversifyCity 为 true 时优先覆盖不同城市（首页用于适配全国数据）
+ * @returns 推荐地点数组，长度不超过 limit；limit <= 0 或 spots 为空时返回空数组
+ */
+export function pickRecommended(
+  spots: Spot[],
+  checkins: Checkins,
+  limit: number = 3,
+  options: RecommendOptions = {},
+): Spot[] {
+  if (limit <= 0) {
+    return []
+  }
   const visited = getVisitedSpotIds(checkins, spots)
   const featuredUnvisited: Spot[] = []
   const otherUnvisited: Spot[] = []
@@ -165,9 +247,143 @@ export function pickRecommended(spots: Spot[], checkins: Checkins, limit: number
       otherUnvisited.push(spot)
     }
   }
-  return featuredUnvisited.concat(otherUnvisited, checked).slice(0, limit)
+  const ranked = featuredUnvisited.concat(otherUnvisited, checked)
+  if (!options.diversifyCity) {
+    return ranked.slice(0, limit)
+  }
+  // 第一轮：按推荐顺序每城先取 1 个，让首页 3 张卡片尽量覆盖不同城市
+  const picked: Spot[] = []
+  const pickedIds = new Set<string>()
+  const seenCities = new Set<string>()
+  for (const spot of ranked) {
+    const cityKey = spot.cityId || spot.city
+    if (seenCities.has(cityKey)) {
+      continue
+    }
+    seenCities.add(cityKey)
+    picked.push(spot)
+    pickedIds.add(spot.id)
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  // 第二轮：城市数不足 limit 时，按原顺序补足未选过的地点
+  for (const spot of ranked) {
+    if (picked.length >= limit) {
+      break
+    }
+    if (pickedIds.has(spot.id)) {
+      continue
+    }
+    picked.push(spot)
+  }
+  return picked
 }
 
+/**
+ * 首页推荐 2.0（F2 · “继续漫步”）：
+ * 优先级为“上次浏览城市未打卡 → 收藏且未打卡 → 热门未打卡 → 其他未打卡 → 已打卡补足”；
+ * 上次城市内按“收藏 > featured > hot > 其他”取 1 个；热门阶段先保证每城 1 个，再按原顺序补足。
+ * 不修改入参，同一地点不会重复推荐。
+ * @param spots 全部候选地点
+ * @param checkins 本地打卡记录
+ * @param favoriteIds 本地收藏 id 数组（无效 id 不影响结果）
+ * @param limit 最多返回数量，默认 3；<= 0 时返回空数组
+ * @param preferredCityId 上次浏览的城市 id；为空时跳过“上次城市优先”
+ * @returns 推荐地点数组（长度不超过 limit）；没有候选时返回空数组
+ */
+export function pickContinueRecommendations(
+  spots: Spot[],
+  checkins: Checkins,
+  favoriteIds: string[],
+  limit: number = 3,
+  preferredCityId: string = '',
+): Spot[] {
+  if (limit <= 0) {
+    return []
+  }
+  const visited = getVisitedSpotIds(checkins, spots)
+  const favoriteSet = new Set<string>(favoriteIds)
+  const preferred = (preferredCityId || '').trim()
+  const unvisited = spots.filter(spot => !visited.has(spot.id))
+  const checked = spots.filter(spot => visited.has(spot.id))
+  const localUnvisited = preferred ? unvisited.filter(spot => spot.cityId === preferred) : []
+  const picked: Spot[] = []
+  const pickedIds = new Set<string>()
+  // 尝试加入一个地点：已选过或超出 limit 时忽略
+  const add = (spot: Spot): void => {
+    if (picked.length < limit && !pickedIds.has(spot.id)) {
+      picked.push(spot)
+      pickedIds.add(spot.id)
+    }
+  }
+  // 1. 上次浏览城市：优先收藏 -> featured -> hot -> 其他（保持原顺序）
+  const localFavorite = localUnvisited.filter(spot => favoriteSet.has(spot.id))
+  const localFeatured = localUnvisited.filter(spot => !favoriteSet.has(spot.id) && spot.featured === true)
+  const localHot = localUnvisited.filter(spot => !favoriteSet.has(spot.id) && spot.featured !== true && spot.hot === true)
+  const localOther = localUnvisited.filter(spot => !favoriteSet.has(spot.id) && spot.featured !== true && spot.hot !== true)
+  if (localFavorite.length > 0) {
+    add(localFavorite[0])
+  } else if (localFeatured.length > 0) {
+    add(localFeatured[0])
+  } else if (localHot.length > 0) {
+    add(localHot[0])
+  } else if (localOther.length > 0) {
+    add(localOther[0])
+  }
+  if (picked.length >= limit) {
+    return picked
+  }
+  // 2. 收藏且未打卡（任意城市，保持原顺序）
+  for (const spot of unvisited) {
+    if (favoriteSet.has(spot.id)) {
+      add(spot)
+    }
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  // 3. 热门未打卡：先每城取 1 个（跳过已覆盖城市），再按原顺序补足
+  const hotUnvisited = unvisited.filter(spot => spot.hot === true && !pickedIds.has(spot.id))
+  const seenCities = new Set<string>()
+  for (const spot of picked) {
+    seenCities.add(spot.cityId || spot.city)
+  }
+  for (const spot of hotUnvisited) {
+    const cityKey = spot.cityId || spot.city
+    if (seenCities.has(cityKey)) {
+      continue
+    }
+    add(spot)
+    seenCities.add(cityKey)
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  for (const spot of hotUnvisited) {
+    add(spot)
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  // 4. 其他未打卡（保持原顺序补足）
+  for (const spot of unvisited) {
+    add(spot)
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  // 5. 已打卡补足（保持原顺序）
+  for (const spot of checked) {
+    add(spot)
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  return picked
+}
+
+/** 把一条打卡记录转成时间线视图模型（日期、时间、日/月文本；F5 起附带手账备注与心情，旧记录为空字符串） */
 function toItem(spot: Spot, record: CheckinRecord): CheckinItemVM {
   const date = new Date(record.ts)
   return {
@@ -181,9 +397,12 @@ function toItem(spot: Spot, record: CheckinRecord): CheckinItemVM {
     dayText: pad2(date.getDate()),
     monthText: `${pad2(date.getMonth() + 1)}月`,
     ts: record.ts,
+    note: record.note || '',
+    mood: record.mood || '',
   }
 }
 
+/** 汇总所有地点的打卡记录为视图模型（保持 spots 与记录原顺序） */
 function collectItems(checkins: Checkins, spots: Spot[]): CheckinItemVM[] {
   const items: CheckinItemVM[] = []
   for (const spot of spots) {

@@ -5,7 +5,12 @@
     "pages/detail/detail",
     "pages/map/map",
     "pages/route/route",
-    "pages/mine/mine"
+    "pages/mine/mine",
+    "pages/regions/regions",
+    "pages/poster/poster",
+    "pages/passport/passport",
+    "pages/wishlist/wishlist",
+    "pages/report/report"
   ],
   "window": {
     "navigationBarTextStyle": "black",

@@ -1,0 +1,61 @@
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.head--spaced {
+  margin: 54rpx 0 24rpx;
+}
+
+.head--small {
+  align-items: flex-start;
+}
+
+.head-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.head-eyebrow {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20rpx;
+  line-height: 1.4;
+  letter-spacing: 5rpx;
+  color: #9C896C;
+  text-transform: uppercase;
+}
+
+.head-title {
+  margin-top: 8rpx;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+  font-size: 40rpx;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.head-title--small {
+  margin-top: 4rpx;
+  font-size: 32rpx;
+  line-height: 1.4;
+  letter-spacing: 2rpx;
+}
+
+.head-extra {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding-bottom: 6rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+}
+
+.head-extra--small {
+  margin-top: 8rpx;
+  padding-bottom: 0;
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+}

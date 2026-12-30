@@ -1,0 +1,33 @@
+<view class="page poster-page">
+  <view class="poster-hero">
+    <view class="eyebrow">CITYWALK POSTER</view>
+    <view class="poster-title serif">把漫步，画成长图</view>
+    <view class="poster-sub">已打卡的城市与地点，会排成一张手账海报</view>
+  </view>
+
+  <view wx:if="{{hasStamps}}" class="poster-frame">
+    <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
+  </view>
+
+  <empty-state
+    wx:else
+    mark="印"
+    title="还没有可以画的足迹"
+    sub="先去打卡一个地点，再回来生成你的专属漫步长图。"
+    button-text="去选地点"
+    bind:action="onGoSpots"
+  />
+
+  <view wx:if="{{hasStamps}}" class="poster-actions">
+    <view
+      class="poster-btn poster-btn--primary {{saving ? 'poster-btn--disabled' : ''}}"
+      bindtap="onSavePoster"
+      hover-class="btn-hover"
+    >
+      <text>{{saving ? '正在保存…' : '保存到相册'}}</text>
+    </view>
+    <button class="poster-btn poster-btn--ghost" open-type="share" hover-class="btn-hover">分享给好友</button>
+  </view>
+  <view wx:if="{{hasStamps}}" class="poster-tip">长图保存在相册后，可发给好友或发朋友圈 · 仅包含本机打卡记录</view>
+  <view class="poster-foot">走过的每一步，都留在这一张里。</view>
+</view>

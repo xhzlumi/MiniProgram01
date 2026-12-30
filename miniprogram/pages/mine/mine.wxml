@@ -50,6 +50,57 @@
     </view>
   </view>
 
+  <view class="province-strip">
+    <view class="province-left">
+      <image class="province-icon" src="/assets/icons/location.png" mode="aspectFit" />
+      <view>
+        <view class="province-label">走过省份</view>
+        <view class="province-sub">全国 {{stats.totalProvinceCount}} 个省级行政区</view>
+      </view>
+    </view>
+    <view class="province-value">
+      <text>{{stats.visitedProvinceCount}}</text>
+      <text class="province-total">/ {{stats.totalProvinceCount}}</text>
+    </view>
+  </view>
+
+  <view class="feature-row">
+    <view class="feature-card" bindtap="onGoPoster" hover-class="btn-hover">
+      <view class="feature-mark serif">图</view>
+      <view class="feature-copy">
+        <view class="feature-title serif">漫步长图</view>
+        <view class="feature-sub">生成手账海报</view>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+    <view class="feature-card feature-card--seal" bindtap="onGoPassport" hover-class="btn-hover">
+      <view class="feature-mark serif">章</view>
+      <view class="feature-copy">
+        <view class="feature-title serif">护照集章</view>
+        <view class="feature-sub">徽章与集章册</view>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="wishlist-entry" bindtap="onGoWishlist" hover-class="btn-hover">
+    <view class="wishlist-mark serif">想</view>
+    <view class="wishlist-copy">
+      <view class="wishlist-title serif">想去清单</view>
+      <view class="wishlist-sub">收藏按城市分组，同城收藏可串成半日路线</view>
+    </view>
+    <view class="wishlist-arrow">›</view>
+  </view>
+
+  <view class="report-entry" bindtap="onGoReport" hover-class="btn-hover">
+    <view class="report-entry-mark serif">报</view>
+    <view class="report-entry-copy">
+      <view class="report-entry-title serif">漫步报告</view>
+      <view class="report-entry-sub">月度/年度足迹、热力图与城市分布</view>
+    </view>
+    <view class="report-entry-arrow">›</view>
+  </view>
+
   <view class="total-checkins">
     <view class="total-line"></view>
     <text class="total-text">累计打卡 {{stats.totalCheckinCount}} 次</text>
@@ -105,13 +156,7 @@
     </view>
   </view>
 
-  <view class="section-head mine-section-head">
-    <view>
-      <view class="eyebrow">RECENT WALKS</view>
-      <view class="section-title serif">最近打卡</view>
-    </view>
-    <view class="section-count" wx:if="{{recentRecords.length}}">最近 {{recentRecords.length}} 次到访</view>
-  </view>
+  <section-head eyebrow="RECENT WALKS" title="最近打卡" extra="{{recentCountText}}" />
 
   <view wx:if="{{recentRecords.length}}" class="recent-card">
     <view
@@ -129,24 +174,25 @@
       <view class="recent-info">
         <view class="recent-name serif">{{item.spotName}}</view>
         <view class="recent-meta">{{item.timeText}} · {{item.city}} · {{item.category}}</view>
+        <view wx:if="{{item.mood || item.note}}" class="recent-memo">
+          <text wx:if="{{item.mood}}" class="recent-mood">心情 · {{item.mood}}</text>
+          <text wx:if="{{item.mood && item.note}}" class="recent-sep">·</text>
+          <text wx:if="{{item.note}}" class="recent-note">{{item.note}}</text>
+        </view>
       </view>
       <view class="row-arrow">›</view>
     </view>
   </view>
-  <view wx:else class="empty-card mine-empty">
-    <view class="empty-mark serif">印</view>
-    <view class="empty-title serif">还没有打卡记录</view>
-    <view class="empty-sub">挑一个地点开始漫步吧，第一枚印章在等你。</view>
-    <view class="empty-btn" bindtap="onGoSpots" hover-class="btn-hover">去选地点</view>
-  </view>
+  <empty-state
+    wx:else
+    mark="印"
+    title="还没有打卡记录"
+    sub="挑一个地点开始漫步吧，第一枚印章在等你。"
+    button-text="去选地点"
+    bind:action="onGoSpots"
+  />
 
-  <view class="section-head mine-section-head">
-    <view>
-      <view class="eyebrow">SAVED PLACES</view>
-      <view class="section-title serif">我的收藏</view>
-    </view>
-    <view class="section-count" wx:if="{{favoriteCards.length}}">{{favoriteCards.length}} 个</view>
-  </view>
+  <section-head eyebrow="SAVED PLACES" title="我的收藏" extra="{{favoriteCountText}}" />
 
   <view wx:if="{{favoriteCards.length}}" class="favorites-card">
     <view

@@ -1,0 +1,159 @@
+<view class="page regions-page">
+  <view class="regions-hero">
+    <view class="eyebrow">EXPLORE CHINA</view>
+    <view class="regions-title serif">全国漫步</view>
+    <view class="regions-sub">从 {{provinceCount}} 个省级行政区里，挑一座城，慢慢走。</view>
+    <image class="regions-pin" src="/assets/icons/pin-visited.png" mode="aspectFit" />
+  </view>
+
+  <view class="hot-section">
+    <view class="hot-head">
+      <view class="hot-title serif">热门城市</view>
+      <view class="hot-legend">
+        <view class="legend-dot legend-dot--spot"></view>
+        <text>红点表示已有漫步地点</text>
+      </view>
+    </view>
+    <scroll-view class="hot-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="hot-row">
+        <view
+          wx:for="{{hotCities}}"
+          wx:key="id"
+          class="hot-chip {{activeCityId === item.id ? 'hot-chip--active' : ''}}"
+          data-city-id="{{item.id}}"
+          bindtap="onHotCityTap"
+          hover-class="chip-hover"
+        >
+          <text>{{item.name}}</text>
+          <view wx:if="{{item.hasSpots}}" class="hot-chip-dot"></view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view id="regionProvinceStep" class="step-card">
+    <view class="step-head">
+      <view class="step-num serif">1</view>
+      <view class="step-copy">
+        <view class="step-title serif">选择省份</view>
+        <view class="step-hint">{{provinceStepHint}}</view>
+      </view>
+    </view>
+    <scroll-view class="region-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="region-row">
+        <view
+          wx:for="{{regionGroups}}"
+          wx:key="*this"
+          class="region-tab {{activeRegion === item ? 'region-tab--active' : ''}}"
+          data-region="{{item}}"
+          bindtap="onRegionTap"
+          hover-class="chip-hover"
+        >{{item}}</view>
+      </view>
+    </scroll-view>
+    <view class="province-grid">
+      <view
+        wx:for="{{provinceList}}"
+        wx:key="id"
+        class="province-chip {{activeProvinceId === item.id ? 'province-chip--active' : ''}}"
+        data-province-id="{{item.id}}"
+        bindtap="onProvinceTap"
+        hover-class="chip-hover"
+      >
+        <text class="province-name">{{item.name}}</text>
+        <text wx:if="{{item.spotCount > 0}}" class="province-count">{{item.spotCount}}</text>
+      </view>
+    </view>
+    <view class="step-note">角标数字为已收录的漫步地点数</view>
+  </view>
+
+  <view wx:if="{{!isSingleLayer}}" id="regionCityStep" class="step-card">
+    <view class="step-head">
+      <view class="step-num serif">2</view>
+      <view class="step-copy">
+        <view class="step-title serif">选择城市</view>
+        <view class="step-hint">{{cityStepHint}}</view>
+      </view>
+    </view>
+    <view wx:if="{{cityList.length}}" class="city-grid">
+      <view
+        wx:for="{{cityList}}"
+        wx:key="id"
+        class="city-chip {{activeCityId === item.id ? 'city-chip--active' : ''}}"
+        data-city-id="{{item.id}}"
+        bindtap="onCityTap"
+        hover-class="chip-hover"
+      >
+        <text class="city-name">{{item.name}}</text>
+        <text wx:if="{{item.badge}}" class="city-badge">{{item.badge}}</text>
+        <view wx:if="{{item.hasSpots}}" class="city-dot"></view>
+      </view>
+    </view>
+    <view wx:else class="step-placeholder">选择省份后，这里会列出它的地级市、自治州、地区或盟。</view>
+    <view wx:if="{{cityList.length}}" class="step-note">
+      <view class="legend-dot legend-dot--spot"></view>
+      <text>红点表示这座城市已有漫步地点</text>
+    </view>
+  </view>
+  <view wx:else class="single-note">
+    <view class="single-mark">✓</view>
+    <view class="single-copy">
+      <view class="single-title">{{activeProvinceName}}是{{activeProvinceTypeText}}</view>
+      <view class="single-sub">选完省级后直接进入城市地点，无需再选一次城市。</view>
+    </view>
+  </view>
+
+  <view wx:if="{{activeCityId}}" id="regionResult" class="result-section">
+    <view class="result-head">
+      <view class="result-copy">
+        <view class="eyebrow">CITY WALK · {{activeCityKind}}</view>
+        <view class="result-title serif">{{activeCityFullName}}</view>
+      </view>
+      <view class="result-change" bindtap="onChangeCity" hover-class="btn-hover">
+        <text>换一座城</text>
+        <text class="result-change-arrow">↺</text>
+      </view>
+    </view>
+    <view class="result-meta">
+      <text wx:if="{{citySpotCount}}">共 {{citySpotCount}} 个漫步地点，点一张卡片开始</text>
+      <text wx:else>这座城还没有收录漫步地点</text>
+      <view wx:if="{{citySpotCount}}" class="result-all" bindtap="onViewCityList" hover-class="btn-hover">
+        <text>在列表中搜索筛选</text>
+        <text class="result-all-arrow">→</text>
+      </view>
+    </view>
+
+    <view wx:if="{{citySpots.length}}" class="result-list">
+      <spot-card
+        wx:for="{{citySpots}}"
+        wx:key="id"
+        spot="{{item}}"
+        checked="{{item.checked}}"
+        favorite="{{item.favorite}}"
+        delay="{{item.delay}}"
+        bind:select="onSelectSpot"
+      />
+    </view>
+
+    <view wx:else class="region-empty">
+      <view class="empty-mark serif">空</view>
+      <view class="empty-title serif">{{activeCityName}}，还是一张空白页</view>
+      <view class="empty-sub">我们正在一城一城地整理。先去这些已经有地点的地方走走吧。</view>
+      <view class="suggest-row">
+        <view
+          wx:for="{{suggestCities}}"
+          wx:key="id"
+          class="suggest-chip"
+          data-city-id="{{item.id}}"
+          bindtap="onHotCityTap"
+          hover-class="chip-hover"
+        >
+          <text>{{item.name}}</text>
+          <text wx:if="{{item.badge}}" class="suggest-badge">{{item.badge}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="regions-foot">地点与封面持续整理中 · 足迹只保存在本机</view>
+</view>
