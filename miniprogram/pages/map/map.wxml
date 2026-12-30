@@ -34,9 +34,12 @@
     </view>
 
     <view class="map-filter-row" wx:if="{{!emptyCity}}">
-      <view class="filter-chip {{markerFilter === 'all' ? 'filter-chip--active' : ''}}" data-filter="all" bindtap="onFilterTap">全部</view>
-      <view class="filter-chip {{markerFilter === 'unvisited' ? 'filter-chip--active' : ''}}" data-filter="unvisited" bindtap="onFilterTap">未打卡</view>
-      <view class="filter-chip {{markerFilter === 'visited' ? 'filter-chip--active' : ''}}" data-filter="visited" bindtap="onFilterTap">已打卡</view>
+      <view class="filter-chips">
+        <view class="filter-chip {{markerFilter === 'all' ? 'filter-chip--active' : ''}}" data-filter="all" bindtap="onFilterTap">全部</view>
+        <view class="filter-chip {{markerFilter === 'unvisited' ? 'filter-chip--active' : ''}}" data-filter="unvisited" bindtap="onFilterTap">未打卡</view>
+        <view class="filter-chip {{markerFilter === 'visited' ? 'filter-chip--active' : ''}}" data-filter="visited" bindtap="onFilterTap">已打卡</view>
+      </view>
+      <view class="route-entry" bindtap="onGoRoute" hover-class="chip-hover" hover-stay-time="60">规划路线</view>
     </view>
   </view>
 

@@ -131,7 +131,13 @@
 .map-filter-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   margin-top: 14rpx;
+}
+
+.filter-chips {
+  display: flex;
+  align-items: center;
 }
 
 .filter-chip {
@@ -146,6 +152,21 @@
   line-height: 54rpx;
   letter-spacing: 1rpx;
   transition: transform 150ms ease, background 180ms ease, color 180ms ease;
+}
+
+.route-entry {
+  flex-shrink: 0;
+  height: 56rpx;
+  margin-left: 12rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  background: #C8603F;
+  color: #FFFDF8;
+  font-size: 22rpx;
+  line-height: 56rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  box-shadow: 0 8rpx 16rpx rgba(200, 96, 63, 0.25);
 }
 
 .filter-chip--active {

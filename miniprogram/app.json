@@ -4,6 +4,7 @@
     "pages/spots/spots",
     "pages/detail/detail",
     "pages/map/map",
+    "pages/route/route",
     "pages/mine/mine"
   ],
   "window": {

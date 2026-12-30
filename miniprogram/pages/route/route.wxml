@@ -1,0 +1,154 @@
+<view class="route-page">
+  <view class="route-top">
+    <view class="eyebrow">ROUTE PLANNER</view>
+    <view class="route-heading serif">把想去的街巷，串成一条顺路的线</view>
+    <view class="route-sub">选一个起点，再勾选想打卡的地点，自动排出顺路顺序</view>
+
+    <scroll-view scroll-x class="city-scroll" enhanced show-scrollbar="{{false}}">
+      <view class="city-row">
+        <view
+          wx:for="{{cities}}"
+          wx:key="*this"
+          class="city-chip {{activeCity === item ? 'city-chip--active' : ''}}"
+          data-city="{{item}}"
+          bindtap="onCityTap"
+          hover-class="chip-hover"
+          hover-stay-time="60"
+        >{{item}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{emptyCity}}" class="empty-card route-empty">
+    <view class="empty-mark">路</view>
+    <view class="empty-title">{{emptyTitle}}</view>
+    <view class="empty-sub">{{emptySub}}</view>
+  </view>
+
+  <block wx:else>
+    <view class="route-card">
+      <view class="route-card-head">
+        <view class="route-card-title serif">1. 选择起点</view>
+        <view class="route-card-hint">从这座城市出发</view>
+      </view>
+      <scroll-view scroll-x class="start-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="start-row">
+          <view
+            wx:for="{{startOptions}}"
+            wx:key="id"
+            class="start-chip {{item.selected ? 'start-chip--active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onStartTap"
+            hover-class="chip-hover"
+            hover-stay-time="60"
+          >{{item.name}}</view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="route-card">
+      <view class="route-card-head">
+        <view>
+          <view class="route-card-title serif">2. 选择要打卡的地点</view>
+          <view class="route-card-hint">已选 {{selectedIds.length}} 个 · 最多 {{maxStops}} 个</view>
+        </view>
+        <view class="select-actions">
+          <text bindtap="onSelectAll">全选</text>
+          <text class="select-sep">|</text>
+          <text bindtap="onClearSelected">清空</text>
+        </view>
+      </view>
+
+      <view class="pick-list">
+        <view
+          wx:for="{{visitOptions}}"
+          wx:key="id"
+          class="pick-row {{item.selected ? 'pick-row--selected' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onToggleSpot"
+          hover-class="pick-row--hover"
+          hover-stay-time="60"
+        >
+          <view class="pick-check {{item.selected ? 'pick-check--on' : ''}}">{{item.selected ? '✓' : ''}}</view>
+          <view class="pick-body">
+            <view class="pick-name">{{item.name}}</view>
+            <view class="pick-meta">{{item.category}} · {{item.district}}</view>
+          </view>
+          <view wx:if="{{item.checked}}" class="pick-flag">已打卡</view>
+        </view>
+        <view wx:if="{{visitOptions.length === 0}}" class="pick-empty">这座城市只有一个地点，暂时不需要规划路线。</view>
+      </view>
+
+      <view class="plan-btn" bindtap="onGenerateRoute" hover-class="btn-hover">生成最佳路线</view>
+    </view>
+
+    <view class="route-card route-map-card">
+      <view class="route-card-head">
+        <view class="route-card-title serif">路线预览</view>
+        <view class="route-card-hint">{{routeReady ? totalDistanceText + ' · ' + totalMinutesText : '等待选择地点'}}</view>
+      </view>
+      <view class="route-map-frame">
+        <map
+          wx:if="{{!mapError}}"
+          id="routeMap"
+          class="route-map"
+          latitude="{{mapLatitude}}"
+          longitude="{{mapLongitude}}"
+          scale="{{mapScale}}"
+          markers="{{markers}}"
+          polyline="{{polyline}}"
+          show-location="{{false}}"
+          show-compass="{{false}}"
+          enable-rotate="{{false}}"
+          enable-overlooking="{{false}}"
+          binderror="onMapError"
+        ></map>
+        <view wx:else class="route-map-error">
+          <view class="route-map-error-title serif">地图暂时没有加载出来</view>
+          <view class="route-map-error-sub">路线顺序仍可在下方查看</view>
+          <view class="route-retry" bindtap="onRetryMap" hover-class="btn-hover">重新加载</view>
+        </view>
+      </view>
+
+      <view wx:if="{{routeReady}}" class="route-summary">
+        <view class="summary-item">
+          <view class="summary-value">{{totalDistanceText}}</view>
+          <view class="summary-label">总直线距离</view>
+        </view>
+        <view class="summary-line"></view>
+        <view class="summary-item">
+          <view class="summary-value">{{totalMinutesText}}</view>
+          <view class="summary-label">预计步行</view>
+        </view>
+        <view class="summary-line"></view>
+        <view class="summary-item">
+          <view class="summary-value">{{routeItems.length}} 站</view>
+          <view class="summary-label">含起点</view>
+        </view>
+      </view>
+      <view wx:else class="route-hint">{{routeHint}}</view>
+
+      <view class="route-list" wx:if="{{routeItems.length > 0}}">
+        <view
+          wx:for="{{routeItems}}"
+          wx:key="id"
+          class="route-item {{item.isStart ? 'route-item--start' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onViewSpot"
+          hover-class="pick-row--hover"
+          hover-stay-time="60"
+        >
+          <view class="route-order {{item.isStart ? 'route-order--start' : ''}}">{{item.orderText}}</view>
+          <view class="route-item-body">
+            <view class="route-item-name">{{item.name}}</view>
+            <view class="route-item-meta">{{item.meta}}{{item.checked ? ' · 已打卡' : ''}}</view>
+          </view>
+          <view class="route-leg">{{item.legText}}</view>
+        </view>
+      </view>
+      <view class="route-note">路线按经纬度直线距离估算顺路顺序，非真实道路导航；预计时间为粗略参考。</view>
+    </view>
+
+    <view class="route-bottom-space"></view>
+  </block>
+</view>
