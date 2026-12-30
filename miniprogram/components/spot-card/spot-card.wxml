@@ -9,7 +9,16 @@
     <image class="spot-cover" src="{{spot.cover}}" mode="aspectFill" lazy-load="{{true}}" />
     <view class="spot-cover-shade"></view>
     <view class="spot-category">{{spot.category}}</view>
-    <view wx:if="{{favorite}}" class="spot-fav">
+    <view
+      wx:if="{{toggle}}"
+      class="spot-fav spot-fav--toggle {{favorite ? 'spot-fav--on' : ''}}"
+      catchtap="onFavoriteTap"
+      hover-class="spot-fav-hover"
+      hover-stay-time="60"
+    >
+      <image class="spot-fav-icon" src="{{favorite ? '/assets/icons/heart-filled.png' : '/assets/icons/heart-outline.png'}}" mode="aspectFit" />
+    </view>
+    <view wx:elif="{{favorite}}" class="spot-fav">
       <image class="spot-fav-icon" src="/assets/icons/heart-filled.png" mode="aspectFit" />
     </view>
     <view wx:if="{{checked}}" class="spot-stamp">已 打 卡</view>

@@ -2,7 +2,7 @@ import { spots } from '../../data/spots'
 import { City, Spot, SpotCardVM, SpotFilter } from '../../types/citywalk'
 import { getCityById, getProvinceById, getSpotsByCity } from '../../utils/regions'
 import { buildSpotCards, filterSpots, getVisitedSpotIds } from '../../utils/stats'
-import { loadCheckins, loadFavorites, loadLastRegion, saveLastRegion } from '../../utils/store'
+import { loadCheckins, loadFavorites, loadLastRegion, saveLastRegion, toggleFavorite } from '../../utils/store'
 
 /** 打卡状态筛选 chip：全部 / 未打卡 / 已打卡 */
 interface FilterOption {
@@ -267,6 +267,24 @@ Page({
     this.forceAll = false
     const scope = this.data.scope
     wx.navigateTo({ url: scope ? `/pages/regions/regions?cityId=${scope.cityId}` : '/pages/regions/regions' })
+  },
+
+  /**
+   * 列表卡片直接收藏 / 取消收藏（F1）：写入本地成功后提示，并按当前筛选刷新卡片状态。
+   * @param e 事件对象；detail.id 为地点 id（来自 spot-card 的 favorite 事件）
+   */
+  onToggleFavorite(e: { detail?: { id?: string } }) {
+    const id = e.detail && e.detail.id
+    if (!id || !spots.some(spot => spot.id === id)) {
+      return
+    }
+    const next = toggleFavorite(id)
+    if (next === null) {
+      wx.showToast({ title: '操作失败，请再试一次', icon: 'none' })
+      return
+    }
+    wx.showToast({ title: next ? '已加入收藏' : '已取消收藏', icon: 'none', duration: 1200 })
+    this.refreshView(this.data.activeFilter)
   },
 
   /**

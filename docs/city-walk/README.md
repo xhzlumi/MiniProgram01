@@ -106,5 +106,7 @@
 | [09-mine-empty.png](./screenshots/09-mine-empty.png) | 清空本机足迹后的空状态 |
 | [10-home-nation-entry.png](./screenshots/10-home-nation-entry.png) | S3 升级后的首页：“全国漫步”入口卡（34 个省级行政区 / 16 座城市）与热门城市 chips（当前数据 54 个地点） |
 | [11-regions-page.png](./screenshots/11-regions-page.png) | “全国漫步”区域选择页：热门城市、大区标签、省份网格（带地点数角标）与城市 chips（默认浙江 / 杭州） |
+| [12-home-continue.png](./screenshots/12-home-continue.png) | S5-A 首页推荐 2.0：上次地区为杭州时显示“KEEP WANDERING / 继续漫步 / 上次停在杭州 · 收藏与热门优先” |
+| [13-list-filters-favorite.png](./screenshots/13-list-filters-favorite.png) | 地点列表：浙江/杭州范围条、搜索框、状态/热门/类型筛选与卡片右上角可点击的收藏心形开关 |
 
 未验证项（如实记录）：尚未做真机预览；非法地点 id 页面通过代码审查但未在模拟器手动触发；连续天数跨天分支通过代码/用例审查而非真实隔天设备测试。答辩前建议在真机上完整走一遍主流程。

@@ -109,8 +109,9 @@
 
   <view class="section-head">
     <view>
-      <view class="eyebrow">CURATED FOR YOU</view>
-      <view class="section-title serif">为你推荐</view>
+      <view class="eyebrow">{{recommendEyebrow}}</view>
+      <view class="section-title serif">{{recommendTitle}}</view>
+      <view class="recommend-hint">{{recommendHint}}</view>
     </view>
     <view class="section-link" bindtap="onViewAll" hover-class="btn-hover">
       <text>查看全部</text>

@@ -280,6 +280,109 @@ export function pickRecommended(
   return picked
 }
 
+/**
+ * 首页推荐 2.0（F2 · “继续漫步”）：
+ * 优先级为“上次浏览城市未打卡 → 收藏且未打卡 → 热门未打卡 → 其他未打卡 → 已打卡补足”；
+ * 上次城市内按“收藏 > featured > hot > 其他”取 1 个；热门阶段先保证每城 1 个，再按原顺序补足。
+ * 不修改入参，同一地点不会重复推荐。
+ * @param spots 全部候选地点
+ * @param checkins 本地打卡记录
+ * @param favoriteIds 本地收藏 id 数组（无效 id 不影响结果）
+ * @param limit 最多返回数量，默认 3；<= 0 时返回空数组
+ * @param preferredCityId 上次浏览的城市 id；为空时跳过“上次城市优先”
+ * @returns 推荐地点数组（长度不超过 limit）；没有候选时返回空数组
+ */
+export function pickContinueRecommendations(
+  spots: Spot[],
+  checkins: Checkins,
+  favoriteIds: string[],
+  limit: number = 3,
+  preferredCityId: string = '',
+): Spot[] {
+  if (limit <= 0) {
+    return []
+  }
+  const visited = getVisitedSpotIds(checkins, spots)
+  const favoriteSet = new Set<string>(favoriteIds)
+  const preferred = (preferredCityId || '').trim()
+  const unvisited = spots.filter(spot => !visited.has(spot.id))
+  const checked = spots.filter(spot => visited.has(spot.id))
+  const localUnvisited = preferred ? unvisited.filter(spot => spot.cityId === preferred) : []
+  const picked: Spot[] = []
+  const pickedIds = new Set<string>()
+  // 尝试加入一个地点：已选过或超出 limit 时忽略
+  const add = (spot: Spot): void => {
+    if (picked.length < limit && !pickedIds.has(spot.id)) {
+      picked.push(spot)
+      pickedIds.add(spot.id)
+    }
+  }
+  // 1. 上次浏览城市：优先收藏 -> featured -> hot -> 其他（保持原顺序）
+  const localFavorite = localUnvisited.filter(spot => favoriteSet.has(spot.id))
+  const localFeatured = localUnvisited.filter(spot => !favoriteSet.has(spot.id) && spot.featured === true)
+  const localHot = localUnvisited.filter(spot => !favoriteSet.has(spot.id) && spot.featured !== true && spot.hot === true)
+  const localOther = localUnvisited.filter(spot => !favoriteSet.has(spot.id) && spot.featured !== true && spot.hot !== true)
+  if (localFavorite.length > 0) {
+    add(localFavorite[0])
+  } else if (localFeatured.length > 0) {
+    add(localFeatured[0])
+  } else if (localHot.length > 0) {
+    add(localHot[0])
+  } else if (localOther.length > 0) {
+    add(localOther[0])
+  }
+  if (picked.length >= limit) {
+    return picked
+  }
+  // 2. 收藏且未打卡（任意城市，保持原顺序）
+  for (const spot of unvisited) {
+    if (favoriteSet.has(spot.id)) {
+      add(spot)
+    }
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  // 3. 热门未打卡：先每城取 1 个（跳过已覆盖城市），再按原顺序补足
+  const hotUnvisited = unvisited.filter(spot => spot.hot === true && !pickedIds.has(spot.id))
+  const seenCities = new Set<string>()
+  for (const spot of picked) {
+    seenCities.add(spot.cityId || spot.city)
+  }
+  for (const spot of hotUnvisited) {
+    const cityKey = spot.cityId || spot.city
+    if (seenCities.has(cityKey)) {
+      continue
+    }
+    add(spot)
+    seenCities.add(cityKey)
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  for (const spot of hotUnvisited) {
+    add(spot)
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  // 4. 其他未打卡（保持原顺序补足）
+  for (const spot of unvisited) {
+    add(spot)
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  // 5. 已打卡补足（保持原顺序）
+  for (const spot of checked) {
+    add(spot)
+    if (picked.length >= limit) {
+      return picked
+    }
+  }
+  return picked
+}
+
 /** 把一条打卡记录转成时间线视图模型（日期、时间、日/月文本） */
 function toItem(spot: Spot, record: CheckinRecord): CheckinItemVM {
   const date = new Date(record.ts)

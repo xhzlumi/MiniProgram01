@@ -92,7 +92,9 @@
       checked="{{item.checked}}"
       favorite="{{item.favorite}}"
       delay="{{item.delay}}"
+      toggle="{{true}}"
       bind:select="onSelectSpot"
+      bind:favorite="onToggleFavorite"
     />
   </view>
 

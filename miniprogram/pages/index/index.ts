@@ -1,8 +1,8 @@
 import { spots } from '../../data/spots'
 import { SpotCardVM, WalkStats } from '../../types/citywalk'
 import { getCityById, getProvinces } from '../../utils/regions'
-import { buildSpotCards, getWalkStats, pickRecommended } from '../../utils/stats'
-import { loadCheckins, loadFavorites } from '../../utils/store'
+import { buildSpotCards, getVisitedSpotIds, getWalkStats, pickContinueRecommendations } from '../../utils/stats'
+import { loadCheckins, loadFavorites, loadLastRegion } from '../../utils/store'
 
 /** 首页热门城市直达的业务 id：覆盖不同片区，均已在 R5 中有地点 */
 const QUICK_CITY_IDS: string[] = [
@@ -56,6 +56,10 @@ Page({
     provinceCount: 0,
     /** 首页热门城市直达 chip */
     quickCities: [] as QuickCityVM[],
+    /** F2：推荐区标题（“继续漫步”或“为你推荐”） */
+    recommendTitle: '为你推荐',
+    recommendEyebrow: 'CURATED FOR YOU',
+    recommendHint: '',
   },
 
   /** 首次加载：写入首页静态入口数据（34 个省级数量与热门城市 chip） */
@@ -73,13 +77,18 @@ Page({
 
   /**
    * 以本地存储为准，重新计算护照统计与推荐卡片。
-   * 推荐使用 diversifyCity: true，让全国数据下的 3 张卡片尽量覆盖不同城市。
+   * F2 推荐优先级：上次浏览城市（优先收藏/featured/hot）→ 收藏未打卡 → 热门未打卡 → 其他未打卡 → 已打卡补足；
+   * 有上次城市且仍有未打卡地点时，推荐区显示“继续漫步”，否则显示“为你推荐”。
    */
   refresh() {
     const checkins = loadCheckins()
     const favorites = loadFavorites()
     const stats = getWalkStats(checkins, favorites, spots, new Date(), getProvinces().length)
-    const picks = pickRecommended(spots, checkins, 3, { diversifyCity: true })
+    const last = loadLastRegion()
+    const lastCity = last ? getCityById(last.cityId) : undefined
+    const visited = getVisitedSpotIds(checkins, spots)
+    const hasLocalUnvisited = !!lastCity && spots.some(spot => spot.cityId === lastCity.id && !visited.has(spot.id))
+    const picks = pickContinueRecommendations(spots, checkins, favorites, 3, lastCity ? lastCity.id : '')
     const allCards = buildSpotCards(spots, checkins, favorites, 'all')
     const cardById: Record<string, SpotCardVM> = {}
     for (const card of allCards) {
@@ -92,7 +101,16 @@ Page({
         recommended.push({ ...card, delay: index * 70 })
       }
     })
-    this.setData({ stats, recommended, progressStyle: `width: ${stats.totalSpotPercent}%;` })
+    this.setData({
+      stats,
+      recommended,
+      progressStyle: `width: ${stats.totalSpotPercent}%;`,
+      recommendTitle: hasLocalUnvisited ? '继续漫步' : '为你推荐',
+      recommendEyebrow: hasLocalUnvisited ? 'KEEP WANDERING' : 'CURATED FOR YOU',
+      recommendHint: hasLocalUnvisited && lastCity
+        ? `上次停在${lastCity.name} · 收藏与热门优先`
+        : '收藏未打卡与热门优先',
+    })
   },
 
   /** 点击“开始漫步”：进入全部地点列表 */

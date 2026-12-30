@@ -70,6 +70,29 @@
   height: 34rpx;
 }
 
+/* F1：列表页可点击的收藏开关（触控 80rpx）；其他页面保持旧的心形标记样式 */
+.spot-fav--toggle {
+  top: 20rpx;
+  right: 20rpx;
+  width: 80rpx;
+  height: 80rpx;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.spot-fav--toggle .spot-fav-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.spot-fav--toggle.spot-fav--on .spot-fav-icon {
+  opacity: 1;
+}
+
+.spot-fav-hover {
+  transform: scale(0.9);
+  opacity: 0.86;
+}
+
 .spot-stamp {
   position: absolute;
   right: 24rpx;
