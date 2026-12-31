@@ -380,3 +380,399 @@
   color: #9A9281;
   letter-spacing: 2rpx;
 }
+
+/* ---------- 集章册检索与筛选（2026-12-31） ---------- */
+.album-toolbar {
+  margin-bottom: 22rpx;
+  padding: 18rpx 18rpx 14rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 30rpx;
+  background: #FFFDF8;
+  box-shadow: 0 14rpx 34rpx rgba(34, 59, 52, 0.06);
+}
+
+/* 搜索框：沿用地点列表页的视觉，在工具栏内去掉上外边距并略收紧高度 */
+.search-box {
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 14rpx 0 24rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 999rpx;
+  background: #FFFDF8;
+  box-shadow: 0 10rpx 26rpx rgba(34, 59, 52, 0.04);
+}
+
+.album-search {
+  margin-top: 0;
+}
+
+.search-icon {
+  position: relative;
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+}
+
+.search-icon-ring {
+  position: absolute;
+  left: 2rpx;
+  top: 2rpx;
+  width: 24rpx;
+  height: 24rpx;
+  border: 3rpx solid #8D8A7C;
+  border-radius: 50%;
+}
+
+.search-icon-handle {
+  position: absolute;
+  right: 2rpx;
+  bottom: 4rpx;
+  width: 14rpx;
+  height: 3rpx;
+  border-radius: 3rpx;
+  background: #8D8A7C;
+  transform: rotate(45deg);
+}
+
+.search-input {
+  flex: 1;
+  height: 88rpx;
+  font-size: 25rpx;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.search-placeholder {
+  color: #A9A292;
+}
+
+.search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64rpx;
+  min-width: 64rpx;
+  margin-left: 8rpx;
+  padding: 0 18rpx;
+  flex-shrink: 0;
+  border-radius: 999rpx;
+  background: #F0E3CF;
+  color: #8A6A3E;
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+}
+
+/* 筛选行：左侧标签 + 右侧横向滚动 chips */
+.album-filter-row {
+  display: flex;
+  align-items: center;
+  margin-top: 14rpx;
+}
+
+.album-filter-label {
+  flex-shrink: 0;
+  width: 64rpx;
+  font-size: 21rpx;
+  line-height: 1.4;
+  color: #8D8A7C;
+  letter-spacing: 2rpx;
+}
+
+.album-chip-scroll {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  white-space: nowrap;
+}
+
+.album-chip-row {
+  display: inline-flex;
+  align-items: center;
+  padding: 2rpx 0;
+}
+
+.album-chip {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 72rpx;
+  margin-right: 12rpx;
+  padding: 0 22rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 999rpx;
+  background: rgba(255, 253, 248, 0.72);
+  color: #52645E;
+  font-size: 23rpx;
+  letter-spacing: 1rpx;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+
+.album-chip--active {
+  border-color: #223B34;
+  background: #223B34;
+  color: #FFFDF8;
+  font-weight: 600;
+  box-shadow: 0 8rpx 18rpx rgba(34, 59, 52, 0.18);
+}
+
+.album-chip-count {
+  margin-left: 8rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21rpx;
+  opacity: 0.62;
+  letter-spacing: 0;
+}
+
+.album-chip--active .album-chip-count {
+  opacity: 0.82;
+}
+
+.album-chip-hover {
+  transform: scale(0.96);
+  opacity: 0.88;
+}
+
+/* 结果摘要 + 重置 */
+.album-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64rpx;
+  margin-top: 12rpx;
+  padding-top: 12rpx;
+  border-top: 2rpx dashed #EFE6D7;
+}
+
+.album-result-text {
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+}
+
+.album-result-num {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #C8603F;
+  letter-spacing: 0;
+}
+
+.album-reset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64rpx;
+  margin-left: 14rpx;
+  padding: 0 24rpx;
+  flex-shrink: 0;
+  border-radius: 999rpx;
+  background: #F0E3CF;
+  color: #8A6A3E;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+}
+
+/* 集章册卡片：搜索命中部分地点时的提示 */
+.album-head {
+  align-items: baseline;
+}
+
+.album-city {
+  flex-shrink: 0;
+  margin-right: 12rpx;
+}
+
+.album-meta {
+  text-align: right;
+  line-height: 1.5;
+}
+
+.album-match {
+  color: #C8603F;
+  font-size: 21rpx;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.album-empty {
+  margin-top: 6rpx;
+}
+
+/* 视图切换：按城市 / 按省份 */
+.album-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 999rpx;
+  background: #FBF6EC;
+}
+
+.album-view-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64rpx;
+  padding: 0 30rpx;
+  border-radius: 999rpx;
+  color: #8D8A7C;
+  font-size: 23rpx;
+  letter-spacing: 1rpx;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.album-view-option--active {
+  background: #C8603F;
+  color: #FFFDF8;
+  font-weight: 600;
+  box-shadow: 0 8rpx 18rpx rgba(200, 96, 63, 0.22);
+}
+
+/* ---------- 按省份视图：省份汇总卡 ---------- */
+.province-card {
+  margin-bottom: 20rpx;
+  padding: 24rpx 22rpx 8rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 30rpx;
+  background: #FFFDF8;
+  box-shadow: 0 14rpx 34rpx rgba(34, 59, 52, 0.06);
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+/* 已点亮省份：砖红描边 + 暖金渐变底，一眼区分走过/未走过 */
+.province-card--on {
+  border-color: rgba(200, 96, 63, 0.42);
+  background: linear-gradient(180deg, #FFFDF8 0%, #FFF8F0 100%);
+}
+
+.province-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.province-title-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.province-name {
+  font-size: 38rpx;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 2rpx;
+}
+
+.province-card--on .province-name {
+  color: #B5522F;
+}
+
+.province-region {
+  margin-left: 14rpx;
+  padding: 2rpx 12rpx;
+  border: 2rpx solid #E7DFD0;
+  border-radius: 999rpx;
+  color: #9A9281;
+  font-size: 19rpx;
+  line-height: 1.5;
+  letter-spacing: 1rpx;
+}
+
+.province-card--on .province-region {
+  border-color: rgba(200, 96, 63, 0.32);
+  background: rgba(200, 96, 63, 0.06);
+  color: #C8603F;
+}
+
+.province-meta {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 21rpx;
+  line-height: 1.4;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+  text-align: right;
+}
+
+.province-count {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23rpx;
+  color: #8D8A7C;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.province-card--on .province-count {
+  color: #C8603F;
+}
+
+.province-sep {
+  margin: 0 8rpx;
+  color: #C9BBA2;
+}
+
+.province-city-count {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #9A9281;
+  letter-spacing: 0;
+}
+
+.province-progress {
+  height: 8rpx;
+  margin: 16rpx 4rpx 0;
+  border-radius: 999rpx;
+  background: #F1E9DB;
+  overflow: hidden;
+}
+
+.province-progress-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #C8603F 0%, #D7A24B 100%);
+  transition: width 300ms ease;
+}
+
+.province-city {
+  margin-top: 18rpx;
+}
+
+.province-city + .province-city {
+  margin-top: 16rpx;
+  padding-top: 18rpx;
+  border-top: 2rpx dashed #EFE6D7;
+}
+
+.province-city-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 4rpx;
+}
+
+.province-city-name {
+  flex-shrink: 0;
+  margin-right: 12rpx;
+  font-size: 30rpx;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #223B34;
+  letter-spacing: 1rpx;
+}
+
+.province-city-meta {
+  flex-shrink: 0;
+  font-size: 21rpx;
+  line-height: 1.4;
+  color: #8D8A7C;
+  letter-spacing: 1rpx;
+  text-align: right;
+}
+
+.province-stamp-grid {
+  margin-top: 12rpx;
+}

@@ -66,33 +66,221 @@
 
   <section-head eyebrow="STAMP ALBUM" title="集章册" extra="点亮 {{stats.visitedSpotCount}} / {{stats.totalSpotCount}}" />
 
-  <view wx:for="{{sections}}" wx:key="cityId" class="album-card">
-    <view class="album-head">
-      <view class="album-city serif">{{item.cityName}}</view>
-      <view class="album-meta">
-        <text wx:if="{{item.provinceName}}" class="album-province">{{item.provinceName}}</text>
-        <text wx:if="{{item.provinceName}}" class="album-sep">·</text>
-        <text class="album-count">{{item.visitedCount}} / {{item.totalCount}}</text>
+  <!-- 集章册检索与筛选（2026-12-31）：搜索 + 大区 + 省份 + 点亮状态 -->
+  <view class="album-toolbar">
+    <view class="search-box album-search">
+      <view class="search-icon">
+        <view class="search-icon-ring"></view>
+        <view class="search-icon-handle"></view>
+      </view>
+      <input
+        class="search-input"
+        value="{{searchKeyword}}"
+        placeholder="搜地点、城市、省份、大区或分类"
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        bindinput="onSearchInput"
+      />
+      <view wx:if="{{searchKeyword}}" class="search-clear" bindtap="onClearSearch" hover-class="btn-hover">清空</view>
+    </view>
+
+    <view class="album-filter-row">
+      <view class="album-filter-label">大区</view>
+      <scroll-view scroll-x class="album-chip-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="album-chip-row">
+          <view
+            wx:for="{{regionOptions}}"
+            wx:key="key"
+            class="album-chip {{activeRegion === item.key ? 'album-chip--active' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onRegionTap"
+            hover-class="album-chip-hover"
+            hover-stay-time="60"
+          >
+            <text>{{item.label}}</text>
+            <text class="album-chip-count">{{item.countText}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="album-filter-row">
+      <view class="album-filter-label">省份</view>
+      <scroll-view scroll-x class="album-chip-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="album-chip-row">
+          <view
+            wx:for="{{provinceOptions}}"
+            wx:key="key"
+            class="album-chip {{activeProvince === item.key ? 'album-chip--active' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onProvinceTap"
+            hover-class="album-chip-hover"
+            hover-stay-time="60"
+          >
+            <text>{{item.label}}</text>
+            <text wx:if="{{item.countText}}" class="album-chip-count">{{item.countText}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="album-filter-row">
+      <view class="album-filter-label">状态</view>
+      <view class="album-chip-row">
+        <view
+          class="album-chip {{activeStatus === 'all' ? 'album-chip--active' : ''}}"
+          data-status="all"
+          bindtap="onStatusTap"
+          hover-class="album-chip-hover"
+          hover-stay-time="60"
+        >全部</view>
+        <view
+          class="album-chip {{activeStatus === 'visited' ? 'album-chip--active' : ''}}"
+          data-status="visited"
+          bindtap="onStatusTap"
+          hover-class="album-chip-hover"
+          hover-stay-time="60"
+        >已点亮</view>
+        <view
+          class="album-chip {{activeStatus === 'unvisited' ? 'album-chip--active' : ''}}"
+          data-status="unvisited"
+          bindtap="onStatusTap"
+          hover-class="album-chip-hover"
+          hover-stay-time="60"
+        >未点亮</view>
       </view>
     </view>
-    <view class="stamp-grid">
-      <view
-        wx:for="{{item.spots}}"
-        wx:for-item="stamp"
-        wx:key="id"
-        class="stamp-slot {{stamp.visited ? 'stamp-slot--on' : ''}}"
-        data-id="{{stamp.id}}"
-        bindtap="onSpotTap"
-        hover-class="stamp-hover"
-      >
-        <view class="stamp-mark">
-          <view class="stamp-ring"></view>
-          <text class="stamp-char serif">{{stamp.visited ? stamp.char : ''}}</text>
-        </view>
-        <view class="stamp-name">{{stamp.name}}</view>
+
+    <view class="album-filter-row">
+      <view class="album-filter-label">视图</view>
+      <view class="album-view-toggle">
+        <view
+          class="album-view-option {{albumView === 'city' ? 'album-view-option--active' : ''}}"
+          data-view="city"
+          bindtap="onViewTap"
+          hover-class="album-chip-hover"
+          hover-stay-time="60"
+        >按城市</view>
+        <view
+          class="album-view-option {{albumView === 'province' ? 'album-view-option--active' : ''}}"
+          data-view="province"
+          bindtap="onViewTap"
+          hover-class="album-chip-hover"
+          hover-stay-time="60"
+        >按省份</view>
       </view>
+    </view>
+
+    <view class="album-result-row">
+      <view class="album-result-text">
+        <text wx:if="{{hasActiveFilter}}">当前 </text>
+        <text wx:else>共 </text>
+        <text class="album-result-num">{{resultCityCount}}</text>
+        <text> 城 · </text>
+        <text class="album-result-num">{{resultSpotCount}}</text>
+        <text> 格 · 已点亮 </text>
+        <text class="album-result-num">{{resultVisitedCount}}</text>
+      </view>
+      <view wx:if="{{hasActiveFilter}}" class="album-reset" bindtap="onResetFilters" hover-class="btn-hover">重置</view>
     </view>
   </view>
+
+  <block wx:if="{{hasAlbumResult && albumView === 'city'}}">
+    <view wx:for="{{citySections}}" wx:key="cityId" class="album-card">
+      <view class="album-head">
+        <view class="album-city serif">{{item.cityName}}</view>
+        <view class="album-meta">
+          <text wx:if="{{item.provinceName}}" class="album-province">{{item.provinceName}}</text>
+          <text wx:if="{{item.provinceName}}" class="album-sep">·</text>
+          <text class="album-count">{{item.visitedCount}} / {{item.totalCount}}</text>
+          <text wx:if="{{item.isSpotMatch}}" class="album-sep">·</text>
+          <text wx:if="{{item.isSpotMatch}}" class="album-match">匹配 {{item.matchCount}} 格</text>
+        </view>
+      </view>
+      <view class="stamp-grid">
+        <view
+          wx:for="{{item.spots}}"
+          wx:for-item="stamp"
+          wx:key="id"
+          class="stamp-slot {{stamp.visited ? 'stamp-slot--on' : ''}}"
+          data-id="{{stamp.id}}"
+          bindtap="onSpotTap"
+          hover-class="stamp-hover"
+        >
+          <view class="stamp-mark">
+            <view class="stamp-ring"></view>
+            <text class="stamp-char serif">{{stamp.visited ? stamp.char : ''}}</text>
+          </view>
+          <view class="stamp-name">{{stamp.name}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 按省份视图：每个省一张汇总卡；按大区 → 省份 → 城市顺序；已点亮省份用砖红/金色高亮 -->
+  <block wx:elif="{{hasAlbumResult && albumView === 'province'}}">
+    <view
+      wx:for="{{provinceSections}}"
+      wx:key="provinceId"
+      class="province-card {{item.visitedCount > 0 ? 'province-card--on' : ''}}"
+    >
+      <view class="province-head">
+        <view class="province-title-row">
+          <view class="province-name serif">{{item.provinceName}}</view>
+          <view class="province-region">{{item.region}}</view>
+        </view>
+        <view class="province-meta">
+          <text class="province-count">已点亮 {{item.visitedCount}} / {{item.totalCount}}</text>
+          <text class="province-sep">·</text>
+          <text class="province-city-count">{{item.cityCountText}}</text>
+        </view>
+      </view>
+      <view class="province-progress">
+        <view class="province-progress-fill" style="width: {{item.progressPercent}}%;"></view>
+      </view>
+      <view
+        wx:for="{{item.cities}}"
+        wx:for-item="city"
+        wx:key="cityId"
+        class="province-city"
+      >
+        <view class="province-city-head">
+          <view class="province-city-name serif">{{city.cityName}}</view>
+          <view class="province-city-meta">
+            <text wx:if="{{city.isSpotMatch}}" class="album-match">匹配 {{city.matchCount}} 格</text>
+            <text wx:if="{{city.isSpotMatch}}" class="album-sep">·</text>
+            <text class="album-count">{{city.visitedCount}} / {{city.totalCount}}</text>
+          </view>
+        </view>
+        <view class="stamp-grid province-stamp-grid">
+          <view
+            wx:for="{{city.spots}}"
+            wx:for-item="stamp"
+            wx:key="id"
+            class="stamp-slot {{stamp.visited ? 'stamp-slot--on' : ''}}"
+            data-id="{{stamp.id}}"
+            bindtap="onSpotTap"
+            hover-class="stamp-hover"
+          >
+            <view class="stamp-mark">
+              <view class="stamp-ring"></view>
+              <text class="stamp-char serif">{{stamp.visited ? stamp.char : ''}}</text>
+            </view>
+            <view class="stamp-name">{{stamp.name}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <empty-state
+    wx:else
+    mark="空"
+    title="没有找到匹配的印章"
+    sub="换个关键词，或清空筛选，再看看别的城市。"
+    button-text="清空筛选"
+    bind:action="onResetFilters"
+  />
 
   <view class="passport-foot">每一枚印章，都是一次出发。</view>
 </view>

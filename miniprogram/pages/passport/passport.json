@@ -1,6 +1,7 @@
 {
   "usingComponents": {
-    "section-head": "/components/section-head/section-head"
+    "section-head": "/components/section-head/section-head",
+    "empty-state": "/components/empty-state/empty-state"
   },
   "navigationBarTitleText": "我的护照"
 }
