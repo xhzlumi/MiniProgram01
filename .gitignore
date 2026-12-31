@@ -4,3 +4,6 @@ project.private.config.json
 .DS_Store
 Thumbs.db
 *.log
+server/**/uploadPath/
+server/**/logs/
+server/ruoyi-ui/dist/
