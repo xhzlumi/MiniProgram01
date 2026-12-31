@@ -20,6 +20,15 @@
   </view>
 
   <block wx:else>
+    <!-- P1：从保存的路线恢复时给出提示，可一键重新规划 -->
+    <view wx:if="{{routeRestored}}" class="route-restore-bar">
+      <view class="route-restore-body">
+        <view class="route-restore-title">已恢复上次路线</view>
+        <view class="route-restore-text">{{routeRestoredText}}</view>
+      </view>
+      <view class="route-restore-btn" bindtap="onResetRoute" hover-class="btn-hover" hover-stay-time="60">重新规划</view>
+    </view>
+
     <view class="route-card">
       <view class="route-card-head">
         <view class="route-card-title serif">1. 选择起点</view>
@@ -122,6 +131,24 @@
       </view>
       <view wx:else class="route-hint">{{routeHint}}</view>
 
+      <!-- P0：今日打卡进度（路线页内直接打卡后实时更新） -->
+      <view wx:if="{{routeReady}}" class="route-progress">
+        <view class="route-progress-head">
+          <view class="route-progress-title">打卡进度</view>
+          <view class="route-progress-count">今日 {{routeTodayCheckedCount}} / {{routeTotalCount}}</view>
+        </view>
+        <view class="route-progress-track">
+          <view class="route-progress-fill" style="width: {{routeTodayPercent}}%;"></view>
+        </view>
+        <view class="route-progress-foot">
+          <text>累计已打卡 {{routeCheckedCount}} / {{routeTotalCount}}</text>
+          <text wx:if="{{allCheckedToday}}" class="route-progress-done">今日路线已全部打卡</text>
+          <text wx:else>点右侧「打卡」记录今日足迹</text>
+        </view>
+      </view>
+
+      <view wx:if="{{routeItems.length > 0}}" class="route-action-hint">点右侧「打卡」直接记录；点地点可进详情看介绍、写手账。</view>
+
       <view class="route-list" wx:if="{{routeItems.length > 0}}">
         <view
           wx:for="{{routeItems}}"
@@ -137,10 +164,19 @@
             <view class="route-item-name">{{item.name}}</view>
             <view class="route-item-meta">{{item.meta}}{{item.checked ? ' · 已打卡' : ''}}</view>
           </view>
-          <view class="route-leg">{{item.legText}}</view>
+          <view class="route-item-side">
+            <view class="route-leg">{{item.legText}}</view>
+            <view
+              class="route-checkin {{item.checkedToday ? 'route-checkin--done' : ''}}"
+              data-id="{{item.id}}"
+              catchtap="onCheckinSpot"
+              hover-class="{{item.checkedToday ? 'none' : 'route-checkin-hover'}}"
+              hover-stay-time="60"
+            >{{item.checkedToday ? '今日已打卡 ✓' : '打卡'}}</view>
+          </view>
         </view>
       </view>
-      <view class="route-note">路线按经纬度直线距离估算顺路顺序，非真实道路导航；预计时间为粗略参考。</view>
+      <view class="route-note">路线按经纬度直线距离估算顺路顺序，非真实道路导航；会自动保存在本机，下次进来可继续。点地点可进详情写手账。</view>
     </view>
 
     <view class="route-bottom-space"></view>

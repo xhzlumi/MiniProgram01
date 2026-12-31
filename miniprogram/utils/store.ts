@@ -1,5 +1,6 @@
 import { CheckinMood, CheckinRecord, Checkins, LastRegion } from '../types/citywalk'
 import { toDateKey } from './date'
+import { SAVED_ROUTE_KEY } from './route-session'
 
 /** 本地存储 key：带版本号，后续数据结构升级时可平滑迁移 */
 export const FAVORITES_KEY = 'citywalk:favorites:v1'
@@ -265,13 +266,15 @@ export function saveLastRegion(region: LastRegion): boolean {
 }
 
 /**
- * 仅清除收藏与打卡两个“足迹”key；上次选择的地区偏好（LAST_REGION_KEY）保留，不影响其他数据。
+ * 清除收藏、打卡两个“足迹”key，以及路线页保存的当前路线（SAVED_ROUTE_KEY，P1）；
+ * 上次选择的地区偏好（LAST_REGION_KEY）保留，不影响其他数据。
  * @returns true 表示清除成功；异常时返回 false
  */
 export function clearAllWalkData(): boolean {
   try {
     wx.removeStorageSync(FAVORITES_KEY)
     wx.removeStorageSync(CHECKINS_KEY)
+    wx.removeStorageSync(SAVED_ROUTE_KEY)
     return true
   } catch (error) {
     return false
