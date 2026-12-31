@@ -146,3 +146,16 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 城市漫步小程序后端配置
+citywalk:
+  wx:
+    # 小程序 AppID（可用环境变量 WX_APP_ID 覆盖）
+    appid: ${WX_APP_ID:wx5d935b6c5411558d}
+    # 小程序 AppSecret：严禁写进仓库/聊天，请在 IDEA 运行配置的环境变量 WX_APP_SECRET 中提供
+    secret: ${WX_APP_SECRET:}
+    # 仅本地开发联调用的游客登录；本地默认开启，部署/正式环境请设置 CITYWALK_DEV_LOGIN=false 关闭
+    dev-login-enabled: ${CITYWALK_DEV_LOGIN:true}
+  app:
+    # 小程序 app token 在 Redis 中的有效期（天）
+    token-expire-days: 30

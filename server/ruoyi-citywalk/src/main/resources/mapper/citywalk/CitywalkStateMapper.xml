@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.citywalk.mapper.CitywalkStateMapper">
+
+    <!-- 打卡记录行映射；checkin_date 以 YYYY-MM-DD 字符串读出 -->
+    <resultMap id="CheckinRow" type="com.ruoyi.citywalk.domain.CwCheckin">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="spotId" column="spot_id"/>
+        <result property="checkinDate" column="checkin_date"/>
+        <result property="ts" column="ts"/>
+        <result property="note" column="note"/>
+        <result property="mood" column="mood"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 用户最近地区状态行映射 -->
+    <resultMap id="StateRow" type="com.ruoyi.citywalk.domain.CwUserState">
+        <id property="userId" column="user_id"/>
+        <result property="lastRegionProvinceId" column="last_region_province_id"/>
+        <result property="lastRegionCityId" column="last_region_city_id"/>
+        <result property="stateUpdatedAt" column="state_updated_at"/>
+    </resultMap>
+
+    <select id="selectFavoriteSpotIds" resultType="java.lang.String">
+        SELECT spot_id FROM cw_favorite WHERE user_id = #{userId} ORDER BY id ASC
+    </select>
+
+    <delete id="deleteFavoritesByUserId">
+        DELETE FROM cw_favorite WHERE user_id = #{userId}
+    </delete>
+
+    <insert id="insertFavorite">
+        INSERT INTO cw_favorite (user_id, spot_id, created_at)
+        VALUES (#{userId}, #{spotId}, #{createdAt})
+    </insert>
+
+    <select id="selectCheckinsByUserId" resultMap="CheckinRow">
+        SELECT id, user_id, spot_id, DATE_FORMAT(checkin_date, '%Y-%m-%d') AS checkin_date,
+               ts, note, mood, created_at, updated_at
+        FROM cw_checkin
+        WHERE user_id = #{userId}
+        ORDER BY id ASC
+    </select>
+
+    <delete id="deleteCheckinsByUserId">
+        DELETE FROM cw_checkin WHERE user_id = #{userId}
+    </delete>
+
+    <insert id="insertCheckin" parameterType="com.ruoyi.citywalk.domain.CwCheckin">
+        INSERT INTO cw_checkin (user_id, spot_id, checkin_date, ts, note, mood, created_at, updated_at)
+        VALUES (#{userId}, #{spotId}, #{checkinDate}, #{ts}, #{note}, #{mood}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="selectStateByUserId" resultMap="StateRow">
+        SELECT user_id, last_region_province_id, last_region_city_id, state_updated_at
+        FROM cw_user_state
+        WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insertState" parameterType="com.ruoyi.citywalk.domain.CwUserState">
+        INSERT INTO cw_user_state (user_id, last_region_province_id, last_region_city_id, state_updated_at)
+        VALUES (#{userId}, #{lastRegionProvinceId}, #{lastRegionCityId}, #{stateUpdatedAt})
+    </insert>
+
+    <update id="updateState" parameterType="com.ruoyi.citywalk.domain.CwUserState">
+        UPDATE cw_user_state
+        SET last_region_province_id = #{lastRegionProvinceId},
+            last_region_city_id = #{lastRegionCityId},
+            state_updated_at = #{stateUpdatedAt}
+        WHERE user_id = #{userId}
+    </update>
+
+</mapper>

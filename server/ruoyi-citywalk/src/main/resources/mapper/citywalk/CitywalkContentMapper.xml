@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.citywalk.mapper.CitywalkContentMapper">
+
+    <!-- 省级行政区行映射 -->
+    <resultMap id="ProvinceRow" type="com.ruoyi.citywalk.domain.CwProvince">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="shortName" column="short_name"/>
+        <result property="type" column="type"/>
+        <result property="region" column="region"/>
+        <result property="hot" column="hot"/>
+        <result property="orderNo" column="order_no"/>
+    </resultMap>
+
+    <!-- 城市行映射 -->
+    <resultMap id="CityRow" type="com.ruoyi.citywalk.domain.CwCity">
+        <id property="id" column="id"/>
+        <result property="provinceId" column="province_id"/>
+        <result property="name" column="name"/>
+        <result property="fullName" column="full_name"/>
+        <result property="kind" column="kind"/>
+        <result property="hot" column="hot"/>
+        <result property="orderNo" column="order_no"/>
+    </resultMap>
+
+    <!-- 地点行映射；tips 为 MySQL JSON 列，这里按字符串读取，在 Service 层解析 -->
+    <resultMap id="SpotRow" type="com.ruoyi.citywalk.domain.CwSpot">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="city" column="city"/>
+        <result property="cityId" column="city_id"/>
+        <result property="provinceId" column="province_id"/>
+        <result property="district" column="district"/>
+        <result property="category" column="category"/>
+        <result property="address" column="address"/>
+        <result property="latitude" column="latitude"/>
+        <result property="longitude" column="longitude"/>
+        <result property="cover" column="cover"/>
+        <result property="summary" column="summary"/>
+        <result property="description" column="description"/>
+        <result property="tips" column="tips"/>
+        <result property="featured" column="featured"/>
+        <result property="hot" column="hot"/>
+        <result property="orderNo" column="order_no"/>
+    </resultMap>
+
+    <select id="selectAllProvinces" resultMap="ProvinceRow">
+        SELECT id, name, short_name, type, region, hot, order_no
+        FROM cw_province
+        ORDER BY order_no ASC, id ASC
+    </select>
+
+    <select id="selectAllCities" resultMap="CityRow">
+        SELECT id, province_id, name, full_name, kind, hot, order_no
+        FROM cw_city
+        ORDER BY province_id ASC, order_no ASC, id ASC
+    </select>
+
+    <select id="selectAllSpots" resultMap="SpotRow">
+        SELECT id, name, city, city_id, province_id, district, category, address,
+               latitude, longitude, cover, summary, description, tips, featured, hot, order_no
+        FROM cw_spot
+        ORDER BY order_no ASC, id ASC
+    </select>
+
+    <select id="selectAllSpotIds" resultType="java.lang.String">
+        SELECT id FROM cw_spot ORDER BY order_no ASC, id ASC
+    </select>
+
+    <select id="countProvinceById" resultType="int">
+        SELECT COUNT(*) FROM cw_province WHERE id = #{id}
+    </select>
+
+    <select id="selectCityById" resultMap="CityRow">
+        SELECT id, province_id, name, full_name, kind, hot, order_no
+        FROM cw_city
+        WHERE id = #{id}
+    </select>
+
+</mapper>

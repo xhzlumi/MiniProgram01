@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.citywalk.mapper.CitywalkUserMapper">
+
+    <!-- 小程序用户行映射 -->
+    <resultMap id="UserRow" type="com.ruoyi.citywalk.domain.CwUser">
+        <id property="id" column="id"/>
+        <result property="openid" column="openid"/>
+        <result property="nickname" column="nickname"/>
+        <result property="avatarUrl" column="avatar_url"/>
+        <result property="sysUserId" column="sys_user_id"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="lastLoginAt" column="last_login_at"/>
+    </resultMap>
+
+    <select id="selectByOpenid" resultMap="UserRow">
+        SELECT id, openid, nickname, avatar_url, sys_user_id, created_at, last_login_at
+        FROM cw_user
+        WHERE openid = #{openid}
+    </select>
+
+    <insert id="insertUser" parameterType="com.ruoyi.citywalk.domain.CwUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO cw_user (openid, nickname, avatar_url, sys_user_id, created_at, last_login_at)
+        VALUES (#{openid}, #{nickname}, #{avatarUrl}, #{sysUserId}, #{createdAt}, #{lastLoginAt})
+    </insert>
+
+    <update id="updateLastLogin">
+        UPDATE cw_user
+        SET last_login_at = #{lastLoginAt}
+        WHERE id = #{id}
+    </update>
+
+</mapper>
